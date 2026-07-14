@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GCUF AI Attendance System</title>
+  <meta name="description"
+    content="Government College University Faisalabad — AI-powered Face Recognition Attendance Management System with real-time cloud sync, role-based access, and advanced analytics.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+
+  <!-- Chart.js -->
+  <script src="libs/chart.umd.min.js"></script>
+
+  <!-- jsPDF + AutoTable -->
+  <script src="libs/jspdf.umd.min.js"></script>
+  <script src="libs/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- SheetJS -->
+  <script src="libs/xlsx.full.min.js"></script>
+
+  <!-- Firebase Compat SDK (Commented out to force local Express/SQLite fallback mode) -->
+  <!--
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+  -->
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════
+     LOADING SCREEN
+══════════════════════════════════════════════════════════════ -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">
+        <img src="logo.png" alt="GCUF Logo"
+          style="width: 64px; height: 64px; object-fit: contain; border-radius: 14px;">
+      </div>
+      <div class="loading-title">GCUF AI Attendance</div>
+      <div class="loading-sub">Connecting to cloud database...</div>
+      <div class="loading-spinner"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+     UNIFIED LOGIN & REGISTRATION PAGE
+══════════════════════════════════════════════════════════════ -->
+  <div id="screen-landing" class="auth-bg" style="display:none;">
+    <div class="auth-container">
+
+      <!-- Left Hero Side -->
+      <div class="auth-left">
+        <div class="auth-left-content">
+          <img src="logo.png" alt="GCUF Logo" class="auth-left-logo">
+          <h1 class="auth-left-title">AI-Based Smart Attendance Management System</h1>
+          <p class="auth-left-desc">
+            Government College University Faisalabad official attendance tracking system.
+            Powered by advanced face recognition, real-time cloud database synchronization,
+            and automated analytics dashboards.
+          </p>
+          <div class="auth-features">
+            <div class="auth-feature-item">
+              <i class="ti ti-scan"></i>
+              <span>Live Face Recognition with High Precision</span>
+            </div>
+            <div class="auth-feature-item">
+              <i class="ti ti-shield-lock"></i>
+              <span>Multi-User Advisor & Data Isolation Controls</span>
+            </div>
+            <div class="auth-feature-item">
+              <i class="ti ti-chart-bar"></i>
+              <span>Real-time Dashboard Analytics & PDF Reports</span>
+            </div>
+          </div>
+        </div>
+        <div class="auth-left-footer">
+          © 2026 Government College University Faisalabad · Department of IT
+        </div>
+      </div>
+
+      <!-- Right Form Side -->
+      <div class="auth-right">
+
+        <!-- Card Header for collapsed layout -->
+        <div class="auth-card-header mobile-only" style="text-align: center; margin-bottom: 1.5rem; display: none;">
+          <img src="logo.png" alt="GCUF Logo"
+            style="width: 54px; height: 54px; object-fit: contain; margin-bottom: 0.5rem; background: #fff; padding: 4px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+          <div class="univ-name"
+            style="font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase;">Government
+            College University Faisalabad</div>
+          <div class="proj-name" style="font-size: 1.15rem; font-weight: 800; color: var(--text);">AI Attendance System
+          </div>
+        </div>
+
+        <!-- Portal Tab Switcher -->
+        <div class="auth-tabs portal-selector">
+          <button class="auth-tab-btn active" id="portal-tab-student" onclick="selectPortal('student')">
+            <i class="ti ti-school"></i> Student Portal
+          </button>
+          <button class="auth-tab-btn" id="portal-tab-admin" onclick="selectPortal('admin')">
+            <i class="ti ti-shield-half"></i> Admin Portal
+          </button>
+        </div>
+
+        <!-- ── STUDENT PORTAL WRAPPER ── -->
+        <div id="student-portal-card">
+          <div class="auth-tabs mini-tabs">
+            <button class="auth-tab-btn active" id="student-tab-signin" onclick="switchAuthTab('student','signin')">
+              <i class="ti ti-login"></i> Sign In
+            </button>
+            <button class="auth-tab-btn" id="student-tab-signup" onclick="switchAuthTab('student','signup')">
+              <i class="ti ti-user-plus"></i> Register
+            </button>
+          </div>
+
+          <!-- Student Sign In -->
+          <div class="auth-tab-panel active" id="student-panel-signin">
+            <div class="auth-form-body">
+              <div class="auth-alert error" id="student-signin-error">
+                <i class="ti ti-alert-circle"></i>
+                <span id="student-signin-error-msg">Invalid roll number or password</span>
+              </div>
+              <div class="inp-group">
+                <label for="student-roll">Roll Number</label>
+                <input type="text" id="student-roll" placeholder="e.g. GCUF-IT-2024-001" autocomplete="username">
+              </div>
+              <div class="inp-group">
+                <label for="student-password">Password</label>
+                <div class="inp-password-wrap">
+                  <input type="password" id="student-password" placeholder="Your password"
+                    autocomplete="current-password" onkeydown="if(event.key==='Enter') studentSignIn()">
+                  <button type="button" class="inp-eye-btn" onclick="togglePwd('student-password', this)">
+                    <i class="ti ti-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="auth-extras">
+                <label class="remember-me">
+                  <input type="checkbox" id="student-remember"> Remember me
+                </label>
+              </div>
+              <button class="btn-primary btn-full" id="btn-student-signin" onclick="studentSignIn()">
+                Sign In <i class="ti ti-arrow-right"></i>
+              </button>
+              <div style="text-align:center;margin-top:1.25rem;font-size:0.8rem;color:var(--muted)">
+                Not registered yet?
+                <span class="auth-link-highlight" onclick="switchAuthTab('student','signup')">Create Account</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Sign Up -->
+          <div class="auth-tab-panel" id="student-panel-signup">
+            <div class="auth-form-body" style="max-height: 50vh; overflow-y: auto;">
+              <div class="auth-alert error" id="student-signup-error">
+                <i class="ti ti-alert-circle"></i>
+                <span id="student-signup-error-msg">Error creating account</span>
+              </div>
+              <div class="auth-alert success" id="student-signup-success">
+                <i class="ti ti-circle-check"></i>
+                <span>Registration successful! You can now sign in.</span>
+              </div>
+              <div class="inp-group">
+                <label>Profile Photo <span style="color:var(--muted)">(Optional)</span></label>
+                <div class="photo-upload-wrap" onclick="triggerPhotoUpload('student-photo-input')">
+                  <img id="student-photo-preview" class="photo-preview" alt="Preview">
+                  <div id="student-photo-icon-wrap">
+                    <div class="photo-upload-icon"><i class="ti ti-camera-plus"></i></div>
+                    <div class="photo-upload-label">Click to upload profile photo</div>
+                  </div>
+                </div>
+                <input type="file" id="student-photo-input" accept="image/*" style="display:none"
+                  onchange="handlePhotoUpload('student-photo-input', 'student-photo-preview', 'student-photo-icon-wrap')">
+              </div>
+              <div class="inp-group">
+                <label for="student-reg-name">Full Name *</label>
+                <input type="text" id="student-reg-name" placeholder="Your full name">
+              </div>
+
+              <div class="inp-group">
+                <label for="student-reg-advisor">Select Advisor / Department Teacher *</label>
+                <select id="student-reg-advisor" required>
+                  <option value="">Loading advisors...</option>
+                </select>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div class="inp-group">
+                  <label for="student-reg-roll">Roll Number *</label>
+                  <input type="text" id="student-reg-roll" placeholder="GCUF-IT-001">
+                </div>
+                <div class="inp-group">
+                  <label for="student-reg-dept">Department *</label>
+                  <select id="student-reg-dept">
+                    <option value="">Select Department</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Software Engineering">Software Engineering</option>
+                    <option value="Electrical Engineering">Electrical Engineering</option>
+                    <option value="Business Administration">Business Administration</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div class="inp-group">
+                  <label for="student-reg-sem">Semester</label>
+                  <select id="student-reg-sem">
+                    <option>1st</option>
+                    <option>2nd</option>
+                    <option>3rd</option>
+                    <option>4th</option>
+                    <option>5th</option>
+                    <option>6th</option>
+                    <option selected>7th</option>
+                    <option>8th</option>
+                  </select>
+                </div>
+                <div class="inp-group">
+                  <label for="student-reg-class">Class / Section</label>
+                  <input type="text" id="student-reg-class" placeholder="e.g. BSIT-7A">
+                </div>
+              </div>
+              <div class="inp-group">
+                <label for="student-reg-email">Email Address *</label>
+                <input type="email" id="student-reg-email" placeholder="student@gcuf.edu.pk">
+              </div>
+              <div class="inp-group">
+                <label for="student-reg-password">Password *</label>
+                <div class="inp-password-wrap">
+                  <input type="password" id="student-reg-password" placeholder="Min. 6 characters"
+                    oninput="updatePwdStrength('student-reg-password', 'student-pwd-strength')">
+                  <button type="button" class="inp-eye-btn" onclick="togglePwd('student-reg-password', this)">
+                    <i class="ti ti-eye"></i>
+                  </button>
+                </div>
+                <div class="pwd-strength" id="student-pwd-strength">
+                  <div class="pwd-strength-bar">
+                    <div class="pwd-strength-fill" id="student-pwd-fill"></div>
+                  </div>
+                  <div class="pwd-strength-label" id="student-pwd-label">Enter a password</div>
+                </div>
+              </div>
+              <div class="inp-group">
+                <label for="student-reg-confirm">Confirm Password *</label>
+                <div class="inp-password-wrap">
+                  <input type="password" id="student-reg-confirm" placeholder="Repeat password"
+                    oninput="checkConfirmPwd('student-reg-password','student-reg-confirm','student-confirm-msg')">
+                  <button type="button" class="inp-eye-btn" onclick="togglePwd('student-reg-confirm', this)">
+                    <i class="ti ti-eye"></i>
+                  </button>
+                </div>
+                <span class="inp-msg" id="student-confirm-msg"></span>
+              </div>
+              <button class="btn-primary btn-full" id="btn-student-signup" onclick="studentSignUp()"
+                style="margin-top:0.75rem;">
+                Create Student Account <i class="ti ti-user-plus"></i>
+              </button>
+              <div style="text-align:center;margin-top:1.25rem;font-size:0.8rem;color:var(--muted)">
+                Already registered?
+                <span class="auth-link-highlight" onclick="switchAuthTab('student','signin')">Sign In</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ADMIN PORTAL WRAPPER ── -->
+        <div id="admin-portal-card" style="display:none;">
+          <div class="auth-tabs mini-tabs">
+            <button class="auth-tab-btn active" id="admin-tab-signin" onclick="switchAuthTab('admin','signin')">
+              <i class="ti ti-login"></i> Sign In
+            </button>
+            <button class="auth-tab-btn" id="admin-tab-signup" onclick="switchAuthTab('admin','signup')">
+              <i class="ti ti-user-plus"></i> Register
+            </button>
+          </div>
+
+          <!-- Admin Sign In -->
+          <div class="auth-tab-panel active" id="admin-panel-signin">
+            <div class="auth-form-body">
+              <div class="auth-alert error" id="admin-signin-error">
+                <i class="ti ti-alert-circle"></i>
+                <span id="admin-signin-error-msg">Invalid credentials</span>
+              </div>
+              <div class="auth-alert success" id="admin-signin-success">
+                <i class="ti ti-circle-check"></i>
+                <span id="admin-signin-success-msg">Login successful!</span>
+              </div>
+              <div class="inp-group">
+                <label for="admin-email">Email Address</label>
+                <input type="email" id="admin-email" placeholder="admin@gcuf.edu.pk" autocomplete="email">
+              </div>
+              <div class="inp-group">
+                <label for="admin-password">Password</label>
+                <div class="inp-password-wrap">
+                  <input type="password" id="admin-password" placeholder="Enter your password"
+                    autocomplete="current-password" onkeydown="if(event.key==='Enter') adminSignIn()">
+                  <button type="button" class="inp-eye-btn" onclick="togglePwd('admin-password', this)">
+                    <i class="ti ti-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="auth-extras">
+                <label class="remember-me">
+                  <input type="checkbox" id="admin-remember"> Remember me
+                </label>
+                <span class="forgot-link" onclick="openModal('forgot-modal')">Forgot Password?</span>
+              </div>
+              <button class="btn-primary btn-full" id="btn-admin-signin" onclick="adminSignIn()">
+                Sign In <i class="ti ti-arrow-right"></i>
+              </button>
+              <div style="text-align:center;margin-top:1.25rem;font-size:0.8rem;color:var(--muted)">
+                No account?
+                <span class="auth-link-highlight" onclick="switchAuthTab('admin','signup')">Create Admin Account</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Sign Up -->
+          <div class="auth-tab-panel" id="admin-panel-signup">
+            <div class="auth-form-body">
+              <div class="auth-alert error" id="admin-signup-error">
+                <i class="ti ti-alert-circle"></i>
+                <span id="admin-signup-error-msg">Error creating account</span>
+              </div>
+              <div class="auth-alert success" id="admin-signup-success">
+                <i class="ti ti-circle-check"></i>
+                <span>Account created! You can now sign in.</span>
+              </div>
+              <div class="inp-group">
+                <label for="admin-reg-name">Full Name</label>
+                <input type="text" id="admin-reg-name" placeholder="Dr. / Mr. / Ms. Full Name">
+              </div>
+              <div class="inp-group">
+                <label for="admin-reg-email">Email Address</label>
+                <input type="email" id="admin-reg-email" placeholder="admin@gcuf.edu.pk">
+              </div>
+              <div class="inp-group">
+                <label for="admin-reg-password">Password</label>
+                <div class="inp-password-wrap">
+                  <input type="password" id="admin-reg-password" placeholder="Min. 8 characters"
+                    oninput="updatePwdStrength('admin-reg-password', 'admin-pwd-strength')">
+                  <button type="button" class="inp-eye-btn" onclick="togglePwd('admin-reg-password', this)">
+                    <i class="ti ti-eye"></i>
+                  </button>
+                </div>
+                <div class="pwd-strength" id="admin-pwd-strength">
+                  <div class="pwd-strength-bar">
+                    <div class="pwd-strength-fill" id="admin-pwd-fill"></div>
+                  </div>
+                  <div class="pwd-strength-label" id="admin-pwd-label">Enter a password</div>
+                </div>
+              </div>
+              <div class="inp-group">
+                <label for="admin-reg-confirm">Confirm Password</label>
+                <div class="inp-password-wrap">
+                  <input type="password" id="admin-reg-confirm" placeholder="Repeat password"
+                    oninput="checkConfirmPwd('admin-reg-password','admin-reg-confirm','admin-confirm-msg')">
+                  <button type="button" class="inp-eye-btn" onclick="togglePwd('admin-reg-confirm', this)">
+                    <i class="ti ti-eye"></i>
+                  </button>
+                </div>
+                <span class="inp-msg" id="admin-confirm-msg"></span>
+              </div>
+              <button class="btn-primary btn-full" id="btn-admin-signup" onclick="adminSignUp()"
+                style="margin-top:0.75rem;">
+                Create Admin Account <i class="ti ti-user-plus"></i>
+              </button>
+              <div style="text-align:center;margin-top:1.25rem;font-size:0.8rem;color:var(--muted)">
+                Already have an account?
+                <span class="auth-link-highlight" onclick="switchAuthTab('admin','signin')">Sign In</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+     ADMIN LAYOUT
+══════════════════════════════════════════════════════════════ -->
+  <div id="admin-layout" class="app-layout" style="display:none;">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <img src="logo.png" alt="GCUF Logo"
+            style="width: 32px; height: 32px; object-fit: contain; border-radius: 8px;">
+        </div>
+        <div>
+          <div class="sidebar-logo-text">GCUF</div>
+          <div class="sidebar-logo-sub">AI Attendance</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Admin Panel</div>
+        <div class="nav-item active" data-section="dashboard" onclick="showSection('dashboard')">
+          <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-section="scanner" onclick="showSection('scanner')">
+          <i class="ti ti-scan"></i><span>Live Scanner</span>
+        </div>
+        <div class="nav-item" data-section="reports" onclick="showSection('reports')">
+          <i class="ti ti-report-analytics"></i><span>Reports</span>
+        </div>
+        <div class="nav-label" style="margin-top:0.4rem;">Management</div>
+        <div class="nav-item" data-section="register" onclick="showSection('register')">
+          <i class="ti ti-user-plus"></i><span>Register Student</span>
+        </div>
+        <div class="nav-item" data-section="students" onclick="showSection('students')">
+          <i class="ti ti-users"></i><span>Students DB</span>
+        </div>
+        <div class="nav-item" data-section="train" onclick="showSection('train')">
+          <i class="ti ti-cpu"></i><span>Train Model</span>
+        </div>
+        <div class="nav-label" style="margin-top:0.4rem;">System</div>
+        <div class="nav-item" data-section="settings" onclick="showSection('settings')">
+          <i class="ti ti-settings"></i><span>Settings</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-inner">GCUF · Dept. IT · FYP 2024-25 · v3.1</div>
+      </div>
+    </aside>
+
+    <!-- Right Column -->
+    <div class="right-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon hamburger-btn" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></button>
+          <span class="topbar-title">Government College University Faisalabad</span>
+        </div>
+        <div class="topbar-right">
+          <button class="btn-icon" onclick="toggleTheme()" title="Toggle theme">
+            <i id="theme-icon" class="ti ti-sun"></i>
+          </button>
+          <div class="notif-bell-wrap">
+            <button class="btn-icon" id="notif-bell-btn" onclick="toggleNotifPanel()">
+              <i class="ti ti-bell"></i>
+              <span class="notif-badge" id="notif-count-badge" style="display:none;">0</span>
+            </button>
+            <div class="notif-panel" id="notif-panel">
+              <div class="notif-panel-header">
+                <span style="font-weight:600;font-size:0.875rem;">Notifications</span>
+                <button class="btn-icon" style="font-size:0.75rem;color:var(--accent)">Mark all read</button>
+              </div>
+              <div id="notif-list"></div>
+            </div>
+          </div>
+          <div class="topbar-user">
+            <div class="topbar-avatar" id="topbar-admin-avatar">AD</div>
+            <span class="topbar-name" id="topbar-admin-name">Administrator</span>
+          </div>
+          <button class="btn-logout" onclick="doLogout()">
+            <i class="ti ti-logout"></i> Logout
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+
+        <!-- ── DASHBOARD ── -->
+        <div id="sec-dashboard">
+          <div class="page-title">Command Center</div>
+          <div class="page-subtitle">Real-time attendance intelligence · <span id="today-date-label"></span></div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Students</div>
+              <div class="stat-value val-purple" id="stat-total-students">0</div>
+              <div class="stat-trend"><i class="ti ti-users"></i> Registered in database</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Present Today</div>
+              <div class="stat-value val-green" id="stat-present-today">0</div>
+              <div class="stat-trend"><i class="ti ti-trending-up"></i> Live attendance count</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Absent Today</div>
+              <div class="stat-value val-red" id="stat-absent-today">0</div>
+              <div class="stat-trend"><i class="ti ti-trending-down"></i> Based on today's scan</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Attendance Rate</div>
+              <div class="stat-value val-yellow" id="stat-attendance-rate">0%</div>
+              <div class="stat-trend"><i class="ti ti-chart-pie"></i> Today's percentage</div>
+            </div>
+          </div>
+          <div class="charts-row" style="margin-top:1.25rem;">
+            <div class="card">
+              <div class="card-title">7-Day Attendance Trend</div>
+              <canvas id="chart-trend" height="140"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-title">Present vs Absent · Today</div>
+              <canvas id="chart-donut" height="140"></canvas>
+            </div>
+          </div>
+          <div class="card" style="margin-top:1.25rem;">
+            <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+              Today's Recognition Log
+              <button class="btn-outline btn-sm" id="btn-export-daily-pdf">
+                <i class="ti ti-file-download"></i> Export PDF
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Roll No</th>
+                    <th>Time-In</th>
+                    <th>Confidence</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-log-tbody"></tbody>
+              </table>
+            </div>
+            <div id="dashboard-log-empty" class="empty-state" style="display:none;">
+              <i class="ti ti-clock"></i>
+              <p>No attendance recorded yet today</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── LIVE SCANNER ── -->
+        <div id="sec-scanner" style="display:none;">
+          <div class="page-title">Live Face Scanner</div>
+          <div class="page-subtitle">Activate camera · Simulate face recognition · Auto-sync to Firebase</div>
+          <div class="scanner-layout">
+            <div class="scanner-left">
+              <div class="camera-box" id="scanner-camera-wrap">
+                <div id="scanner-placeholder" onclick="startScanCamera()" class="camera-placeholder">
+                  <i class="ti ti-camera"></i>
+                  <span>Click to activate camera</span>
+                </div>
+                <video id="scanner-video" autoplay muted playsinline
+                  style="display:none;width:100%;height:100%;object-fit:cover;"></video>
+                <div class="scanner-overlay" id="scanner-overlay" style="display:none;">
+                  <div class="scan-ring"></div>
+                  <div class="scan-ring scan-ring-2"></div>
+                  <div class="scan-corners">
+                    <div class="corner tl"></div>
+                    <div class="corner tr"></div>
+                    <div class="corner bl"></div>
+                    <div class="corner br"></div>
+                  </div>
+                </div>
+                <div class="rec-popup" id="rec-popup">
+                  <div class="rec-popup-inner">
+                    <div class="rec-popup-name" id="rec-popup-name">STUDENT NAME</div>
+                    <div class="rec-popup-roll" id="rec-popup-roll">ROLL · DEPT</div>
+                    <div class="rec-popup-confidence" id="rec-popup-confidence">98% Match</div>
+                    <div id="rec-popup-status"
+                      style="font-size:0.72rem;margin-top:0.3rem;font-weight:700;letter-spacing:0.05em;color:#4ade80;">✓
+                      PRESENT</div>
+                  </div>
+                </div>
+              </div>
+              <div class="scan-status" id="scanner-status">● CAMERA OFFLINE — CLICK TO ACTIVATE</div>
+              <div class="scanner-btns">
+                <button class="btn-primary" onclick="startScanCamera()" id="btn-start-camera"><i
+                    class="ti ti-camera"></i> Start Camera</button>
+                <button class="btn-secondary" onclick="stopScanCamera()" id="btn-stop-camera" disabled><i
+                    class="ti ti-camera-off"></i> Stop Camera</button>
+                <button class="btn-primary" onclick="simulateScan()" id="btn-simulate-scan" disabled
+                  style="background:linear-gradient(135deg,#0891b2,#06b6d4);"><i class="ti ti-bolt"></i> Simulate
+                  Scan</button>
+              </div>
+              <div class="scanner-info-box">Registered faces → <b style="color:var(--success)">MARKED PRESENT</b>
+                &nbsp;|&nbsp; Unknown → <b style="color:var(--error)">DENIED</b></div>
+            </div>
+            <div class="scanner-right">
+              <div class="card" style="height:100%;">
+                <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+                  <span>● Live Log</span>
+                  <button class="btn-icon" onclick="clearScanLog()"><i class="ti ti-trash"></i></button>
+                </div>
+                <div class="scan-log-wrap" id="scanner-log-entries">
+                  <div class="empty-state"><i class="ti ti-scan"></i>
+                    <p>No scans yet. Activate camera to begin.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── REGISTER STUDENT ── -->
+        <div id="sec-register" style="display:none;">
+          <div class="page-title">Register New Student</div>
+          <div class="page-subtitle">Capture face photos and add student to recognition database</div>
+          <div class="reg-layout">
+            <div class="reg-cam-col">
+              <div class="card">
+                <div class="card-title">Face Capture</div>
+                <div class="reg-cam-wrap">
+                  <video id="reg-video" autoplay muted playsinline
+                    style="display:none;width:100%;border-radius:8px;"></video>
+                  <canvas id="reg-canvas" style="display:none;"></canvas>
+                  <div id="reg-placeholder" class="reg-cam-placeholder" onclick="startRegCamera()">
+                    <i class="ti ti-camera"></i>
+                    <span>Click to open camera</span>
+                  </div>
+                </div>
+                <div class="photo-strip">
+                  <div class="photo-thumb" id="reg-thumb-0"><i class="ti ti-camera" style="color:var(--muted)"></i>
+                  </div>
+                  <div class="photo-thumb" id="reg-thumb-1"><i class="ti ti-camera" style="color:var(--muted)"></i>
+                  </div>
+                  <div class="photo-thumb" id="reg-thumb-2"><i class="ti ti-camera" style="color:var(--muted)"></i>
+                  </div>
+                  <div class="photo-thumb" id="reg-thumb-3"><i class="ti ti-camera" style="color:var(--muted)"></i>
+                  </div>
+                  <div class="photo-thumb" id="reg-thumb-4"><i class="ti ti-camera" style="color:var(--muted)"></i>
+                  </div>
+                </div>
+                <div class="reg-photo-count"><span id="reg-capture-count">0</span>/5 photos captured</div>
+                <button class="btn-outline btn-full" id="btn-reg-capture" onclick="captureRegPhoto()"
+                  style="display:none;">
+                  <i class="ti ti-camera"></i> Capture Photo
+                </button>
+              </div>
+            </div>
+            <div class="reg-form-col">
+              <div class="card">
+                <div class="card-title">Student Information</div>
+                <div class="form-grid">
+                  <div class="inp-group"><label>Full Name *</label><input type="text" id="reg-name"
+                      placeholder="Student full name"></div>
+                  <div class="inp-group"><label>Roll Number *</label><input type="text" id="reg-roll"
+                      placeholder="GCUF-IT-001"></div>
+                  <div class="inp-group"><label>Department *</label><input type="text" id="reg-dept"
+                      value="Information Technology"></div>
+                  <div class="inp-group"><label>Semester</label>
+                    <select id="reg-sem">
+                      <option>1st</option>
+                      <option>2nd</option>
+                      <option>3rd</option>
+                      <option>4th</option>
+                      <option>5th</option>
+                      <option>6th</option>
+                      <option selected>7th</option>
+                      <option>8th</option>
+                    </select>
+                  </div>
+                  <div class="inp-group"><label>Class / Section</label><input type="text" id="reg-class"
+                      placeholder="BSIT-7A"></div>
+                  <div class="inp-group"><label>Email Address *</label><input type="email" id="reg-email"
+                      placeholder="student@gcuf.edu.pk"></div>
+                </div>
+                <div class="inp-group" style="margin-top:0.5rem;">
+                  <label>Password * (min 6 chars)</label>
+                  <input type="password" id="reg-password" placeholder="Student login password">
+                </div>
+                <div id="reg-error-msg" class="form-error" style="display:none;"></div>
+                <div id="reg-success-msg" class="form-success" style="display:none;"></div>
+                <button class="btn-primary btn-full" id="btn-reg-submit" onclick="registerStudent()"
+                  style="margin-top:1rem;">
+                  <i class="ti ti-user-plus"></i> Register Student
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── STUDENTS DB ── -->
+        <div id="sec-students" style="display:none;">
+          <div class="page-title">Students Database</div>
+          <div class="page-subtitle">All registered students — synced with Firebase Firestore</div>
+          <div class="filters-row">
+            <input type="text" class="filter-inp" id="students-search" placeholder="Search by name, roll, department..."
+              oninput="updateStudentsTable()" style="flex:1;">
+            <span class="filter-count">Total: <b id="students-count">0</b></span>
+            <button class="btn-secondary btn-sm" onclick="importStudentsCSV()"><i class="ti ti-upload"></i> CSV
+              Import</button>
+            <button class="btn-outline btn-sm" onclick="doExportCSV()"><i class="ti ti-download"></i> Export</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Roll No</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Photos</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="students-tbody"></tbody>
+              </table>
+            </div>
+            <div id="students-empty" class="empty-state" style="display:none;">
+              <i class="ti ti-database-off"></i>
+              <p>No students registered yet.<br>Use <b>Register Student</b> or <b>CSV Import</b>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── REPORTS ── -->
+        <div id="sec-reports" style="display:none;">
+          <div class="page-title">Attendance Reports</div>
+          <div class="page-subtitle">Filter, analyze, and export — PDF, Excel, CSV</div>
+          <div class="filters-row">
+            <div class="inp-group" style="gap:0.3rem;"><label>From</label><input type="date" class="filter-inp"
+                id="report-date-from"></div>
+            <div class="inp-group" style="gap:0.3rem;"><label>To</label><input type="date" class="filter-inp"
+                id="report-date-to"></div>
+            <div class="inp-group" style="gap:0.3rem;"><label>Department</label>
+              <select class="filter-inp" id="report-dept-filter" onchange="generateReport()">
+                <option value="">All Departments</option>
+              </select>
+            </div>
+            <button class="btn-primary btn-sm" onclick="generateReport()"><i class="ti ti-filter"></i> Generate</button>
+          </div>
+          <div class="stats-grid" style="margin-bottom:1.25rem;">
+            <div class="stat-card">
+              <div class="stat-label">Total Students</div>
+              <div class="stat-value val-purple" id="report-summary-total">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Present Days</div>
+              <div class="stat-value val-green" id="report-summary-present">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Absent Days</div>
+              <div class="stat-value val-red" id="report-summary-absent">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Average Rate</div>
+              <div class="stat-value val-yellow" id="report-summary-rate">0%</div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:1.25rem;">
+            <div class="card-title">Attendance % by Student (Top 10)</div>
+            <canvas id="chart-bar-report" height="120"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+              Student Summary
+              <div style="display:flex;gap:0.5rem;">
+                <button class="btn-outline btn-sm" onclick="doExportPDF()"><i class="ti ti-file-type-pdf"></i>
+                  PDF</button>
+                <button class="btn-outline btn-sm" onclick="doExportExcel()"><i class="ti ti-file-type-xls"></i>
+                  Excel</button>
+                <button class="btn-outline btn-sm" onclick="doExportCSV()"><i class="ti ti-file-type-csv"></i>
+                  CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Roll No</th>
+                    <th>Dept</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Attendance %</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="report-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── TRAIN ── -->
+        <div id="sec-train" style="display:none;">
+          <div class="page-title">Train Face Recognition Model</div>
+          <div class="page-subtitle">Retrain encodings after adding new students</div>
+          <div class="train-stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Students</div>
+              <div class="stat-value val-purple" id="train-student-count">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Face Images</div>
+              <div class="stat-value val-green" id="train-face-count">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Last Accuracy</div>
+              <div class="stat-value val-yellow">98.4%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Dimensions</div>
+              <div class="stat-value val-blue">128-D</div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:1.25rem;">
+            <div style="display:flex;gap:1rem;margin-bottom:1rem;">
+              <button class="btn-primary" id="btn-start-training" onclick="startTraining()"><i class="ti ti-bolt"></i>
+                Start Training</button>
+              <button class="btn-secondary" onclick="clearTrainTerminal()"><i class="ti ti-trash"></i> Clear</button>
+            </div>
+            <div class="card-title">Training Output</div>
+            <div class="terminal" id="train-terminal">
+              <span class="t-muted">$ Ready. Click "Start Training" to simulate model training...<br></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SETTINGS ── -->
+        <div id="sec-settings" style="display:none;">
+          <div class="page-title">Settings</div>
+          <div class="page-subtitle">Manage your account and system preferences</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:800px;">
+            <div class="card">
+              <div class="card-title">Account</div>
+              <div class="settings-row">
+                <div class="settings-label">Name</div>
+                <div class="settings-value" id="settings-admin-name">—</div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Email</div>
+                <div class="settings-value" id="settings-admin-email">—</div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Role</div>
+                <div class="settings-value"><span class="badge badge-purple">Administrator</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Preferences</div>
+              <div class="settings-row" style="justify-content:space-between;">
+                <div>
+                  <div class="settings-label">Light Mode</div>
+                  <div style="font-size:0.75rem;color:var(--muted)">Toggle dark/light theme</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settings-theme-toggle" onchange="toggleTheme()">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Version</div>
+                <div class="settings-value">v3.1 Firebase</div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Database</div>
+                <div class="settings-value"><span class="badge badge-blue">Firestore</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+     STUDENT LAYOUT
+══════════════════════════════════════════════════════════════ -->
+  <div id="student-layout" class="app-layout" style="display:none;">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <img src="logo.png" alt="GCUF Logo"
+            style="width: 32px; height: 32px; object-fit: contain; border-radius: 8px;">
+        </div>
+        <div>
+          <div class="sidebar-logo-text">GCUF</div>
+          <div class="sidebar-logo-sub">Student Portal</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">My Attendance</div>
+        <div class="nav-item-student active" data-section="home" onclick="showStudentSection('home')"><i
+            class="ti ti-home"></i><span>Overview</span></div>
+        <div class="nav-item-student" data-section="history" onclick="showStudentSection('history')"><i
+            class="ti ti-history"></i><span>History</span></div>
+        <div class="nav-item-student" data-section="calendar" onclick="showStudentSection('calendar')"><i
+            class="ti ti-calendar"></i><span>Calendar</span></div>
+        <div class="nav-item-student" data-section="notifications" onclick="showStudentSection('notifications')">
+          <i class="ti ti-bell"></i><span>Notifications</span>
+          <span class="nav-badge" id="student-notif-badge" style="display:none;">0</span>
+        </div>
+        <div class="nav-label" style="margin-top:0.4rem;">Account</div>
+        <div class="nav-item-student" data-section="profile" onclick="showStudentSection('profile')"><i
+            class="ti ti-user"></i><span>My Profile</span></div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-inner">GCUF · Dept. IT · v3.1</div>
+      </div>
+    </aside>
+
+    <div class="right-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon hamburger-btn" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></button>
+          <span class="topbar-title">Student Attendance Portal</span>
+        </div>
+        <div class="topbar-right">
+          <button class="btn-icon" onclick="toggleTheme()"><i class="ti ti-sun" id="theme-icon-student"></i></button>
+          <div class="topbar-user">
+            <div class="topbar-avatar" style="background:linear-gradient(135deg,#0891b2,#06b6d4)"
+              id="topbar-student-avatar">ST</div>
+            <span class="topbar-name" id="topbar-student-name">Student</span>
+          </div>
+          <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout"></i> Logout</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+
+        <!-- Student Home -->
+        <div id="sec-student-home">
+          <div class="page-title">My Attendance Overview</div>
+          <div class="page-subtitle">Your attendance status, eligibility, and performance at a glance</div>
+          <div class="profile-hero">
+            <div class="profile-avatar" id="student-profile-avatar"
+              style="background:linear-gradient(135deg,#0891b2,#06b6d4)">ST</div>
+            <div class="profile-info">
+              <div class="profile-name" id="student-profile-name">—</div>
+              <div class="profile-meta">
+                <span id="student-profile-roll">—</span> ·
+                <span id="student-profile-dept">—</span> ·
+                <span id="student-profile-sem">—</span> Semester
+              </div>
+            </div>
+            <div class="profile-rate-wrap">
+              <div class="profile-rate" id="student-pct-large">0%</div>
+              <div style="font-size:0.72rem;color:var(--muted);text-align:center;">Attendance Rate</div>
+              <span class="badge" id="student-badge">—</span>
+            </div>
+          </div>
+          <div class="stats-grid" style="margin-top:1.25rem;">
+            <div class="stat-card">
+              <div class="stat-label">Total Classes</div>
+              <div class="stat-value val-blue" id="student-total">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Present</div>
+              <div class="stat-value val-green" id="student-present">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Absent</div>
+              <div class="stat-value val-red" id="student-absent">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Last Attendance</div>
+              <div style="font-size:0.82rem;font-weight:600;margin:0.5rem 0;color:var(--text)" id="student-last-att">—
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:1.25rem;">
+            <div class="card-title">Attendance Progress <span style="font-weight:400;color:var(--muted)">(75%
+                threshold)</span></div>
+            <div class="progress-wrap">
+              <div class="progress-bar" id="student-att-bar" style="width:0%"></div>
+            </div>
+            <div
+              style="display:flex;justify-content:space-between;margin-top:0.5rem;font-size:0.75rem;color:var(--muted)">
+              <span>0%</span><span style="color:var(--warning);font-weight:600;">75% Required</span><span>100%</span>
+            </div>
+          </div>
+          <div class="card" style="margin-top:1.25rem;">
+            <div class="card-title">Monthly Attendance (Last 6 Months)</div>
+            <canvas id="chart-student-monthly" height="160"></canvas>
+          </div>
+        </div>
+
+        <!-- Student History -->
+        <div id="sec-student-history" style="display:none;">
+          <div class="page-title">Attendance History</div>
+          <div class="page-subtitle">Complete record of all your attendance sessions</div>
+          <div class="filters-row">
+            <input type="text" class="filter-inp" id="history-search" placeholder="Search date or status..."
+              oninput="renderAttendanceHistory()" style="flex:1;">
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Time-In</th>
+                    <th>Confidence</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="student-history-tbody"></tbody>
+              </table>
+            </div>
+            <div id="student-history-empty" class="empty-state" style="display:none;">
+              <i class="ti ti-calendar-off"></i>
+              <p>No attendance records found</p>
+            </div>
+            <div id="history-pagination"
+              style="display:flex;align-items:center;gap:1rem;justify-content:center;padding:1rem;border-top:1px solid var(--border);">
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Calendar -->
+        <div id="sec-student-calendar" style="display:none;">
+          <div class="page-title">Attendance Calendar</div>
+          <div class="page-subtitle">Visual calendar view of your monthly attendance</div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:start;flex-wrap:wrap;">
+            <div class="card">
+              <div id="student-calendar" class="att-calendar"></div>
+            </div>
+            <div class="card" style="min-width:160px;text-align:center;">
+              <div class="card-title" id="cal-month-name">This Month</div>
+              <div style="font-size:2.5rem;font-weight:800;color:var(--success)" id="cal-month-present">0</div>
+              <div style="font-size:0.75rem;color:var(--muted)">Days Present</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Notifications -->
+        <div id="sec-student-notifications" style="display:none;">
+          <div class="page-title">Notifications</div>
+          <div class="page-subtitle">System alerts and attendance notifications</div>
+          <div class="card">
+            <div id="student-notif-list"></div>
+          </div>
+        </div>
+
+        <!-- Student Profile -->
+        <div id="sec-student-profile" style="display:none;">
+          <div class="page-title">My Profile</div>
+          <div class="page-subtitle">Your registered information</div>
+          <div class="card" style="max-width:580px;">
+            <div style="text-align:center;margin-bottom:1.5rem;">
+              <div id="student-profile-photo"
+                style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#0891b2,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:white;margin:0 auto 0.75rem;">
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">Full Name</div>
+              <div class="settings-value" id="profile-full-name">—</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">Roll Number</div>
+              <div class="settings-value" id="profile-roll-display">—</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">Department</div>
+              <div class="settings-value" id="profile-dept-display">—</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">Semester</div>
+              <div class="settings-value" id="profile-sem-display">—</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">Class</div>
+              <div class="settings-value" id="profile-class-display">—</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">Email</div>
+              <div class="settings-value" id="profile-email-display">—</div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════════════════════ -->
+  <!-- Edit Student -->
+  <div class="modal-overlay" id="modal-edit-student">
+    <div class="modal-box">
+      <div class="modal-title"><i class="ti ti-edit"></i> Edit Student</div>
+      <div class="form-grid">
+        <div class="inp-group"><label>Full Name</label><input type="text" id="edit-name" placeholder="Full name"></div>
+        <div class="inp-group"><label>Roll Number</label><input type="text" id="edit-roll" placeholder="Roll number">
+        </div>
+        <div class="inp-group"><label>Department</label><input type="text" id="edit-dept"></div>
+        <div class="inp-group"><label>Semester</label>
+          <select id="edit-sem">
+            <option>1st</option>
+            <option>2nd</option>
+            <option>3rd</option>
+            <option>4th</option>
+            <option>5th</option>
+            <option>6th</option>
+            <option>7th</option>
+            <option>8th</option>
+          </select>
+        </div>
+        <div class="inp-group"><label>Class / Section</label><input type="text" id="edit-class"></div>
+        <div class="inp-group"><label>Email</label><input type="email" id="edit-email"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-edit-student')">Cancel</button>
+        <button class="btn-primary" id="btn-edit-save" onclick="saveEditStudent()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-overlay" id="modal-delete-confirm">
+    <div class="modal-box">
+      <div class="modal-title" style="color:var(--error)"><i class="ti ti-alert-triangle"></i> Delete Student</div>
+      <p style="color:var(--text-2);font-size:0.875rem;line-height:1.7;">
+        Are you sure you want to remove <b id="delete-student-name" style="color:var(--text)"></b>? This will delete all
+        their attendance records permanently.
+      </p>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modal-delete-confirm')">Cancel</button>
+        <button class="btn-danger" id="btn-delete-confirm" onclick="confirmDeleteStudent()">Delete Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password -->
+  <div class="modal-overlay" id="forgot-modal">
+    <div class="modal-box">
+      <div class="modal-title"><i class="ti ti-lock-open"></i> Reset Password</div>
+      <p style="color:var(--text-2);font-size:0.875rem;margin-bottom:1.25rem;line-height:1.6;">
+        Enter your admin email address. We'll send you a password reset link via Firebase.
+      </p>
+      <div class="inp-group">
+        <label for="forgot-email">Admin Email Address</label>
+        <input type="email" id="forgot-email" placeholder="admin@gcuf.edu.pk">
+      </div>
+      <div id="forgot-success"
+        style="display:none;color:var(--success);font-size:0.82rem;margin-top:0.5rem;padding:0.5rem;background:rgba(34,197,94,0.08);border-radius:6px;">
+      </div>
+      <div id="forgot-error"
+        style="display:none;color:var(--error);font-size:0.82rem;margin-top:0.5rem;padding:0.5rem;background:rgba(239,68,68,0.08);border-radius:6px;">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('forgot-modal')">Cancel</button>
+        <button class="btn-primary" onclick="doForgotPassword()">Send Reset Email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════════════════════ -->
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="db.js"></script>
+  <script src="storage.js"></script>
+  <script src="notifications.js"></script>
+  <script src="reports.js"></script>
+  <script src="face-engine.js"></script>
+  <script src="auth.js"></script>
+  <script src="app-student.js"></script>
+  <script src="app-admin.js"></script>
+
+  <script>
+    /* ─── Portal Switcher ─── */
+    function selectPortal(role) {
+      const isStudent = role === 'student';
+      const tabStudent = document.getElementById('portal-tab-student');
+      const tabAdmin = document.getElementById('portal-tab-admin');
+      const cardStudent = document.getElementById('student-portal-card');
+      const cardAdmin = document.getElementById('admin-portal-card');
+
+      if (tabStudent) tabStudent.classList.toggle('active', isStudent);
+      if (tabAdmin) tabAdmin.classList.toggle('active', !isStudent);
+      if (cardStudent) cardStudent.style.display = isStudent ? 'block' : 'none';
+      if (cardAdmin) cardAdmin.style.display = isStudent ? 'none' : 'block';
+    }
+    window.selectPortal = selectPortal;
+
+    /* ─── Screen Navigation ─── */
+    function navigateTo(screenId, tab) {
+      const screens = ['screen-landing', 'admin-layout', 'student-layout'];
+
+      const actualScreenId = (screenId === 'screen-admin-auth' || screenId === 'screen-student-auth')
+        ? 'screen-landing'
+        : screenId;
+
+      screens.forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.style.display = s === actualScreenId ? 'flex' : 'none';
+      });
+
+      if (screenId === 'screen-admin-auth') {
+        selectPortal('admin');
+        if (tab) switchAuthTab('admin', tab);
+      } else if (screenId === 'screen-student-auth') {
+        selectPortal('student');
+        if (tab) switchAuthTab('student', tab);
+      } else if (screenId === 'screen-landing') {
+        selectPortal('student');
+      }
+    }
+    window.navigateTo = navigateTo;
+
+    /* ─── Auth Tab Switcher ─── */
+    function switchAuthTab(role, tab) {
+      const panels = ['signin', 'signup'];
+      panels.forEach(p => {
+        const btn = document.getElementById(`${role}-tab-${p}`);
+        const panel = document.getElementById(`${role}-panel-${p}`);
+        const isActive = p === tab;
+        if (btn) btn.classList.toggle('active', isActive);
+        if (panel) panel.classList.toggle('active', isActive);
+      });
+    }
+    window.switchAuthTab = switchAuthTab;
+
+    /* ─── Password Show/Hide ─── */
+    function togglePwd(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      const icon = btn.querySelector('i');
+      if (icon) icon.className = show ? 'ti ti-eye-off' : 'ti ti-eye';
+    }
+    window.togglePwd = togglePwd;
+
+    /* ─── Password Strength ─── */
+    function updatePwdStrength(inputId, wrapperId) {
+      const val = document.getElementById(inputId)?.value || '';
+      const fill = document.getElementById(inputId === 'admin-reg-password' ? 'admin-pwd-fill' : 'student-pwd-fill');
+      const label = document.getElementById(inputId === 'admin-reg-password' ? 'admin-pwd-label' : 'student-pwd-label');
+      if (!fill || !label) return;
+
+      let strength = 0;
+      if (val.length >= 6) strength++;
+      if (val.length >= 10) strength++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) strength++;
+      if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+      const levels = ['', 'weak', 'fair', 'good', 'strong'];
+      const labels = ['Enter a password', 'Weak', 'Fair', 'Good', 'Strong! 🔒'];
+      const level = val.length === 0 ? 0 : Math.max(1, Math.min(4, strength + 1));
+      fill.className = 'pwd-strength-fill ' + (levels[level] || '');
+      label.className = 'pwd-strength-label ' + (levels[level] || '');
+      label.textContent = labels[level];
+    }
+    window.updatePwdStrength = updatePwdStrength;
+
+    /* ─── Confirm Password Check ─── */
+    function checkConfirmPwd(passId, confirmId, msgId) {
+      const pass = document.getElementById(passId)?.value;
+      const confirm = document.getElementById(confirmId)?.value;
+      const msg = document.getElementById(msgId);
+      if (!msg || !confirm) return;
+      if (pass === confirm) {
+        msg.textContent = '✓ Passwords match';
+        msg.className = 'inp-msg success';
+      } else {
+        msg.textContent = '✗ Passwords do not match';
+        msg.className = 'inp-msg error';
+      }
+    }
+    window.checkConfirmPwd = checkConfirmPwd;
+
+    /* ─── Photo Upload ─── */
+    function triggerPhotoUpload(inputId) {
+      document.getElementById(inputId)?.click();
+    }
+    function handlePhotoUpload(inputId, previewId, iconWrapId) {
+      const file = document.getElementById(inputId)?.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const preview = document.getElementById(previewId);
+        const iconWrap = document.getElementById(iconWrapId);
+        if (preview) { preview.src = e.target.result; preview.style.display = 'block'; }
+        if (iconWrap) iconWrap.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+    window.triggerPhotoUpload = triggerPhotoUpload;
+    window.handlePhotoUpload = handlePhotoUpload;
+
+    /* ─── Auth Alert Helper ─── */
+    function showAuthAlert(id, message, type = 'error') {
+      const el = document.getElementById(id);
+      const msgEl = document.getElementById(id + '-msg');
+      if (!el) return;
+      el.className = `auth-alert ${type} show`;
+      if (msgEl) msgEl.textContent = message;
+      else el.innerHTML = `<i class="ti ti-${type === 'error' ? 'alert-circle' : 'circle-check'}"></i><span>${message}</span>`;
+      if (type === 'success') setTimeout(() => { el.className = 'auth-alert'; }, 4000);
+    }
+    window.showAuthAlert = showAuthAlert;
+
+    function hideAuthAlert(id) {
+      const el = document.getElementById(id);
+      if (el) el.className = 'auth-alert';
+    }
+
+    /* ─── Sidebar Toggle ─── */
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      if (!sidebar) return;
+      if (window.innerWidth <= 768) {
+        sidebar.classList.toggle('mobile-open');
+      } else {
+        sidebar.classList.toggle('collapsed');
+      }
+    }
+    window.toggleSidebar = toggleSidebar;
+
+    /* ─── Theme ─── */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') !== 'light';
+      const newTheme = isDark ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('gcuf-theme', newTheme);
+      const sunMoon = isDark ? 'ti ti-moon' : 'ti ti-sun';
+      ['theme-icon', 'theme-icon-student', 'theme-icon-landing'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = sunMoon;
+      });
+      const themeToggle = document.getElementById('settings-theme-toggle');
+      if (themeToggle) themeToggle.checked = newTheme === 'light';
+      // Notify admin charts to refresh colors
+      if (window.onThemeChanged) window.onThemeChanged();
+    }
+    window.toggleTheme = toggleTheme;
+
+    /* ─── Modal Helpers ─── */
+    function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add('open'); }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); }
+    window.openModal = openModal; window.closeModal = closeModal;
+
+    /* ─── Modal close on outside click ─── */
+    document.addEventListener('click', (e) => {
+      document.querySelectorAll('.modal-overlay.open').forEach(modal => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+    });
+
+    /* ─── Init on DOMContentLoaded ─── */
+    document.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('gcuf-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+      const sunMoon = saved === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+      ['theme-icon', 'theme-icon-student', 'theme-icon-landing'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.className = sunMoon;
+      });
+
+      // Fix dashboard export button
+      const exportDailyBtn = document.getElementById('btn-export-daily-pdf');
+      if (exportDailyBtn) {
+        exportDailyBtn.onclick = () => generateDailyReport(new Date().toISOString().slice(0, 10));
+      }
+
+      // Student profile sync helper
+      window._syncStudentProfileFields = () => {
+        const sd = window.currentUser?.studentData;
+        if (!sd) return;
+        const fields = {
+          'profile-full-name': sd.name, 'profile-roll-display': sd.roll,
+          'profile-dept-display': sd.dept, 'profile-sem-display': sd.sem,
+          'profile-class-display': sd.class, 'profile-email-display': sd.email
+        };
+        Object.entries(fields).forEach(([id, v]) => {
+          const el = document.getElementById(id); if (el) el.textContent = v || '—';
+        });
+        const photoEl = document.getElementById('student-profile-photo');
+        if (photoEl) photoEl.textContent = (sd.name || 'ST').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      };
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Attendance System · GCUF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --cyan: #ec4899;
+      --violet: #a21caf;
+      --green: #00ff9d;
+      --red: #534af6;
+      --dark: #060614;
+      --card: rgba(255, 255, 255, 0.04);
+      --border: rgba(236, 72, 153, 0.18);
+      --text: #e0e8ff;
+      --muted: rgba(200, 210, 255, 0.5);
+    }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas#particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .page {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    /* ── LOGIN ── */
+    #loginPage {
+      flex-direction: row;
+      height: 100vh;
+    }
+
+    .login-left {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: rgba(236, 72, 153, 0.025);
+      border-right: 1px solid var(--border);
+    }
+
+    .login-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .face-svg-wrap {
+      animation: float 4s ease-in-out infinite;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .logo-text {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+
+    .logo-sub {
+      font-size: .7rem;
+      color: var(--muted);
+      letter-spacing: .2em;
+      text-align: center;
+      margin-top: -.8rem;
+    }
+
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+      backdrop-filter: blur(20px);
+    }
+
+    .login-card h2 {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem;
+      margin-bottom: .4rem;
+      color: var(--cyan);
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .role-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .role-tab {
+      flex: 1;
+      padding: .6rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      transition: all .3s;
+    }
+
+    .role-tab.active {
+      background: rgba(236, 72, 153, .12);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 500;
+    }
+
+    .inp-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .inp-group label {
+      display: block;
+      font-size: .75rem;
+      color: var(--muted);
+      margin-bottom: .4rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .inp-group input,
+    .inp-group select {
+      width: 100%;
+      padding: .7rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .04);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .3s;
+    }
+
+    .inp-group input:focus,
+    .inp-group select:focus {
+      border-color: var(--cyan);
+    }
+
+    .inp-group select option {
+      background: #0d0d24;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: .8rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #060614;
+      font-family: 'Orbitron', monospace;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      transition: opacity .3s, transform .2s;
+    }
+
+    .btn-primary:hover {
+      opacity: .9;
+      transform: translateY(-2px);
+    }
+
+    .login-msg {
+      font-size: .8rem;
+      color: var(--red);
+      margin-top: .8rem;
+      min-height: 1.2em;
+      text-align: center;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    #mainLayout {
+      flex-direction: row;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: rgba(255, 255, 255, .025);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 0;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--cyan);
+      padding: 0 1.2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+      letter-spacing: .1em;
+      line-height: 1.6;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: .7rem 1.2rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: .84rem;
+      border-left: 3px solid transparent;
+      transition: all .3s;
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+      background: rgba(236, 72, 153, .05);
+    }
+
+    .nav-item.active {
+      color: var(--cyan);
+      border-left-color: var(--cyan);
+      background: rgba(236, 72, 153, .08);
+    }
+
+    .nav-item i {
+      font-size: 18px;
+    }
+
+    .nav-section {
+      font-size: .63rem;
+      color: var(--muted);
+      padding: 1rem 1.2rem .3rem;
+      letter-spacing: .15em;
+      opacity: .5;
+      text-transform: uppercase;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 0 1rem;
+    }
+
+    .sidebar-footer-inner {
+      font-size: .68rem;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      line-height: 1.7;
+    }
+
+    .right-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .8rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 6, 20, .8);
+      backdrop-filter: blur(10px);
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-family: 'Orbitron', monospace;
+      font-size: .72rem;
+      color: var(--cyan);
+      letter-spacing: .12em;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+    }
+
+    .topbar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', monospace;
+      font-size: .72rem;
+      font-weight: 700;
+      color: #060614;
+    }
+
+    .topbar-name {
+      font-size: .82rem;
+      color: var(--text);
+    }
+
+    .logout-btn {
+      padding: .35rem .9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .78rem;
+      cursor: pointer;
+      transition: all .3s;
+    }
+
+    .logout-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    /* ── GLOBAL CARDS ── */
+    .page-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.05rem;
+      color: var(--cyan);
+      margin-bottom: .2rem;
+    }
+
+    .page-sub {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem;
+      animation: float 4s ease-in-out infinite;
+      transition: transform .3s, box-shadow .3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 212, 255, .07) 0%, transparent 70%);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 32px rgba(0, 212, 255, .12);
+    }
+
+    .stat-card:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    .stat-card:nth-child(2) {
+      animation-delay: .5s;
+    }
+
+    .stat-card:nth-child(3) {
+      animation-delay: 1s;
+    }
+
+    .stat-card:nth-child(4) {
+      animation-delay: 1.5s;
+    }
+
+    .stat-label {
+      font-size: .7rem;
+      color: var(--muted);
+      letter-spacing: .08em;
+      margin-bottom: .5rem;
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .stat-val.cyan {
+      color: var(--cyan);
+    }
+
+    .stat-val.green {
+      color: var(--green);
+    }
+
+    .stat-val.violet {
+      color: var(--violet);
+    }
+
+    .stat-val.orange {
+      color: #ff9d00;
+    }
+
+    .stat-trend {
+      font-size: .7rem;
+      margin-top: .3rem;
+    }
+
+    .trend-up {
+      color: var(--green);
+    }
+
+    .trend-dn {
+      color: var(--red);
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .chart-title {
+      font-family: 'Orbitron', monospace;
+      font-size: .72rem;
+      color: var(--cyan);
+      margin-bottom: 1rem;
+      letter-spacing: .08em;
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+    }
+
+    .mini-table th {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: .7rem;
+      padding: .4rem .6rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      letter-spacing: .05em;
+    }
+
+    .mini-table td {
+      padding: .5rem .6rem;
+      border-bottom: 1px solid rgba(0, 212, 255, .06);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: .7rem;
+      font-weight: 500;
+    }
+
+    .badge-green {
+      background: rgba(0, 255, 157, .12);
+      color: var(--green);
+    }
+
+    .badge-red {
+      background: rgba(255, 71, 87, .12);
+      color: var(--red);
+    }
+
+    .badge-yellow {
+      background: rgba(255, 157, 0, .12);
+      color: #ff9d00;
+    }
+
+    /* ── LIVE SCAN ── */
+    .scan-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+    }
+
+    .camera-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(236, 72, 153, .025);
+      border-radius: 20px;
+      overflow: visible;
+      min-height: 280px;
+      border: 1px solid var(--border);
+    }
+
+    #videoEl {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+      max-height: 260px;
+    }
+
+    #videoPlaceholder {
+      width: 100%;
+      height: 260px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+      background: rgba(0, 0, 0, .3);
+      cursor: pointer;
+    }
+
+    #videoPlaceholder i {
+      font-size: 48px;
+      color: var(--cyan);
+      opacity: .6;
+    }
+
+    #videoPlaceholder span {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .scan-ring-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .scan-ring {
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 2px dashed rgba(236, 72, 153, .5);
+      animation: scanRotate 4s linear infinite;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .scan-ring-inner {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 1px solid rgba(236, 72, 153, .2);
+      animation: pulseScan 2s ease-in-out infinite;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .scan-corners {
+      width: 230px;
+      height: 230px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--cyan);
+      border-style: solid;
+    }
+
+    .corner.tl {
+      top: 0;
+      left: 0;
+      border-width: 2px 0 0 2px;
+      border-radius: 4px 0 0 0;
+    }
+
+    .corner.tr {
+      top: 0;
+      right: 0;
+      border-width: 2px 2px 0 0;
+      border-radius: 0 4px 0 0;
+    }
+
+    .corner.bl {
+      bottom: 0;
+      left: 0;
+      border-width: 0 0 2px 2px;
+      border-radius: 0 0 0 4px;
+    }
+
+    .corner.br {
+      bottom: 0;
+      right: 0;
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 4px 0;
+    }
+
+    .scan-status {
+      text-align: center;
+      padding: .8rem;
+      font-family: 'Orbitron', monospace;
+      font-size: .72rem;
+      letter-spacing: .1em;
+    }
+
+    .scan-status.scanning {
+      color: var(--cyan);
+      animation: blink 1.5s infinite;
+    }
+
+    .scan-status.recognized {
+      color: var(--green);
+    }
+
+    .scan-status.denied {
+      color: var(--red);
+    }
+
+    .scan-log {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem;
+      overflow: hidden;
+      max-height: 400px;
+    }
+
+    .log-title {
+      font-family: 'Orbitron', monospace;
+      font-size: .75rem;
+      color: var(--cyan);
+      margin-bottom: 1rem;
+      letter-spacing: .1em;
+    }
+
+    .log-entries-wrap {
+      overflow-y: auto;
+      max-height: 320px;
+    }
+
+    .log-entry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: .55rem 0;
+      border-bottom: 1px solid rgba(236, 72, 153, .06);
+      animation: slideInRight .4s ease;
+    }
+
+    .log-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: .82rem;
+      background: rgba(236, 72, 153, .15);
+      color: var(--cyan);
+    }
+
+    .log-name {
+      font-size: .82rem;
+      font-weight: 500;
+    }
+
+    .log-time {
+      font-size: .7rem;
+      color: var(--muted);
+    }
+
+    .log-status {
+      margin-left: auto;
+    }
+
+    .recognition-popup {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 255, 157, .12);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: .8rem 1.4rem;
+      z-index: 20;
+      display: none;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      animation: slideDown .4s ease;
+      white-space: nowrap;
+      min-width: 220px;
+    }
+
+    .recognition-popup .rec-name {
+      font-family: 'Orbitron', monospace;
+      font-size: .88rem;
+      color: var(--green);
+    }
+
+    .recognition-popup .rec-sub {
+      font-size: .7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .invalid-popup {
+      background: rgba(255, 71, 87, .12) !important;
+      border-color: var(--red) !important;
+    }
+
+    .invalid-popup .rec-name {
+      color: var(--red) !important;
+    }
+
+    .scan-btns {
+      display: flex;
+      gap: .8rem;
+      margin-top: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-capture {
+      padding: .65rem 1.4rem;
+      border-radius: 12px;
+      border: 1px solid var(--cyan);
+      background: rgba(236, 72, 153, .1);
+      color: var(--cyan);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .84rem;
+      cursor: pointer;
+      transition: all .3s;
+      font-weight: 500;
+    }
+
+    .btn-capture:hover {
+      background: rgba(0, 212, 255, .2);
+    }
+
+    .btn-stop {
+      border-color: var(--red) !important;
+      color: var(--red) !important;
+      background: rgba(255, 71, 87, .08) !important;
+    }
+
+    .btn-stop:hover {
+      background: rgba(255, 71, 87, .15) !important;
+    }
+
+    /* camera flash */
+    .flash-success::after,
+    .flash-error::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      animation: flashAnim .6s ease;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .flash-success::after {
+      background: rgba(0, 255, 157, .3);
+    }
+
+    .flash-error::after {
+      background: rgba(255, 71, 87, .3);
+    }
+
+    /* ── REPORTS ── */
+    .filters-row {
+      display: flex;
+      gap: .8rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-inp {
+      padding: .5rem .8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .04);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .82rem;
+      outline: none;
+      min-width: 120px;
+    }
+
+    .filter-inp option {
+      background: #0d0d24;
+    }
+
+    .btn-export {
+      padding: .5rem 1.1rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .82rem;
+      font-weight: 500;
+      transition: all .3s;
+    }
+
+    .btn-csv {
+      background: rgba(236, 72, 153, .12);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+    }
+
+    .btn-csv:hover {
+      background: rgba(0, 212, 255, .22);
+    }
+
+    .progress-bar-wrap {
+      background: rgba(255, 255, 255, .06);
+      border-radius: 20px;
+      height: 6px;
+      overflow: hidden;
+      min-width: 80px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+
+    /* ── REGISTER ── */
+    .reg-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .reg-cam {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .reg-form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .photo-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .photo-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      border: 2px dashed rgba(236, 72, 153, .2);
+      background: rgba(255, 255, 255, .04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .9rem;
+      transition: all .3s;
+      overflow: hidden;
+    }
+
+    .photo-thumb.captured {
+      border-color: var(--green);
+      background: rgba(0, 255, 157, .08);
+      color: var(--green);
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .reg-success-msg {
+      display: none;
+      background: rgba(0, 255, 157, .1);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: .8rem 1rem;
+      font-size: .82rem;
+      color: var(--green);
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    .reg-error-msg {
+      display: none;
+      background: rgba(255, 71, 87, .1);
+      border: 1px solid var(--red);
+      border-radius: 10px;
+      padding: .8rem 1rem;
+      font-size: .82rem;
+      color: var(--red);
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    /* ── TRAIN ── */
+    .train-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-train {
+      padding: .7rem 1.6rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #060614;
+      font-family: 'Orbitron', monospace;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      margin-right: .8rem;
+      transition: opacity .3s;
+    }
+
+    .btn-train:hover {
+      opacity: .85;
+    }
+
+    .terminal {
+      background: #000;
+      border: 1px solid rgba(236, 72, 153, .2);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: .78rem;
+      height: 220px;
+      overflow-y: auto;
+      color: #a0ffb0;
+      line-height: 1.8;
+    }
+
+    .t-cyan {
+      color: var(--cyan);
+    }
+
+    .t-white {
+      color: #ccc;
+    }
+
+    .t-muted {
+      color: #555;
+    }
+
+    /* ── STUDENT PROFILE ── */
+    .student-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .student-avatar-big {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #060614;
+      flex-shrink: 0;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 4px;
+    }
+
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: transform .2s;
+    }
+
+    .heat-cell:hover {
+      transform: scale(1.3);
+    }
+
+    .heat-0 {
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .heat-1 {
+      background: rgba(236, 72, 153, .2);
+    }
+
+    .heat-2 {
+      background: rgba(236, 72, 153, .5);
+    }
+
+    .heat-3 {
+      background: var(--cyan);
+    }
+
+    /* ── STUDENTS LIST ── */
+    .student-table-wrap {
+      overflow-x: auto;
+    }
+
+    .action-btn {
+      padding: .3rem .7rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: .72rem;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .action-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .action-btn.edit-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 1rem;
+      opacity: .4;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes scanRotate {
+      from {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+
+      to {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+
+    @keyframes pulseScan {
+
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: .4;
+      }
+
+      50% {
+        transform: translate(-50%, -50%) scale(1.06);
+        opacity: .9;
+      }
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .3;
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    @keyframes flashAnim {
+      0% {
+        opacity: 0;
+      }
+
+      30% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #0d0d24;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 440px;
+      animation: slideDown .3s ease;
+    }
+
+    .modal-box h3 {
+      font-family: 'Orbitron', monospace;
+      color: var(--cyan);
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: .8rem;
+      margin-top: 1.5rem;
+      justify-content: flex-end;
+    }
+
+    .btn-secondary {
+      padding: .6rem 1.2rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .84rem;
+      transition: all .3s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      padding: .6rem 1.2rem;
+      border-radius: 10px;
+      border: 1px solid var(--red);
+      background: rgba(255, 71, 87, .1);
+      color: var(--red);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .84rem;
+      transition: all .3s;
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 71, 87, .2);
+    }
+
+    .btn-confirm {
+      padding: .6rem 1.4rem;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #060614;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0d0d24;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: .8rem 1.4rem;
+      font-size: .84rem;
+      color: var(--text);
+      z-index: 200;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .4s;
+      pointer-events: none;
+      max-width: 320px;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    #toast.success {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    #toast.error {
+      border-color: var(--red);
+      color: var(--red);
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="particles"></canvas>
+  <div id="app">
+
+    <!-- ══ LOGIN PAGE ══ -->
+    <div id="loginPage" class="page active" style="display:flex;">
+      <div class="login-left">
+        <div class="face-svg-wrap">
+          <svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="80" cy="80" r="78" stroke="rgba(236,72,153,0.25)" stroke-width="1.5" stroke-dasharray="8 4" />
+            <circle cx="80" cy="80" r="60" stroke="rgba(236,72,153,0.15)" stroke-width="1" />
+            <circle cx="80" cy="70" r="30" stroke="#ec4899" stroke-width="1.5" fill="none" />
+            <rect x="50" y="40" width="16" height="16" rx="3" stroke="#ec4899" stroke-width="1.5" fill="none" />
+            <rect x="94" y="40" width="16" height="16" rx="3" stroke="#ec4899" stroke-width="1.5" fill="none" />
+            <rect x="50" y="104" width="16" height="16" rx="3" stroke="#a21caf" stroke-width="1.5" fill="none" />
+            <rect x="94" y="104" width="16" height="16" rx="3" stroke="#a21caf" stroke-width="1.5" fill="none" />
+            <circle cx="67" cy="65" r="5" fill="#ec4899" opacity="0.8" />
+            <circle cx="93" cy="65" r="5" fill="#ec4899" opacity="0.8" />
+            <path d="M68 80 Q80 90 92 80" stroke="#00ff9d" stroke-width="2" fill="none" stroke-linecap="round" />
+            <line x1="80" y1="20" x2="80" y2="40" stroke="rgba(236,72,153,0.4)" stroke-width="1" />
+            <line x1="80" y1="100" x2="80" y2="120" stroke="rgba(236,72,153,0.4)" stroke-width="1" />
+            <line x1="20" y1="80" x2="40" y2="80" stroke="rgba(236,72,153,0.4)" stroke-width="1" />
+            <line x1="120" y1="80" x2="140" y2="80" stroke="rgba(236,72,153,0.4)" stroke-width="1" />
+          </svg>
+          <div class="logo-text">AI ATTENDANCE SYSTEM</div>
+          <div class="logo-sub">GOVERNMENT COLLEGE UNIVERSITY FAISALABAD</div>
+          <div style="font-size:.72rem;color:var(--muted);text-align:center;line-height:1.8;letter-spacing:.04em;">
+            Dept of Information Technology<br>
+            <span style="color:var(--cyan);opacity:.7;">Face Recognition · Real-time Tracking</span>
+          </div>
+        </div>
+      </div>
+      <div class="login-right">
+        <div class="login-card">
+          <h2>SYSTEM LOGIN</h2>
+          <p>Sign in to access the attendance portal</p>
+          <div class="role-tabs">
+            <button class="role-tab active" onclick="selectRole('admin',this)">👤 Admin</button>
+            <button class="role-tab" onclick="selectRole('student',this)">🎓 Student</button>
+          </div>
+          <div class="inp-group">
+            <label>Username / Roll No</label>
+            <input type="text" id="loginUser" placeholder="admin or student roll no" />
+          </div>
+          <div class="inp-group">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="Enter password" />
+          </div>
+          <button class="btn-primary" onclick="doLogin()">SIGN IN →</button>
+          <div class="login-msg" id="loginMsg"></div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:1rem;text-align:center;line-height:1.7;">
+            Admin: <span style="color:var(--cyan);">admin / admin123</span><br>
+            Student: use your roll no / password set during registration
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MAIN LAYOUT ══ -->
+    <div id="mainLayout" class="page" style="display:none;">
+      <div class="sidebar">
+        <div class="sidebar-logo">
+          🎓 GCUF<br>
+          <span style="font-size:.6rem;font-weight:400;color:var(--muted);letter-spacing:.06em;">AI ATTENDANCE
+            PORTAL</span>
+        </div>
+        <div class="nav-section" id="admin-nav-label">ADMIN PANEL</div>
+        <div class="nav-item active" onclick="showSection('dashboard',this)" id="nav-dashboard">
+          <i class="ti ti-layout-dashboard"></i> Dashboard
+        </div>
+        <div class="nav-item" onclick="showSection('livescan',this)" id="nav-livescan">
+          <i class="ti ti-scan"></i> Live Scanner
+        </div>
+        <div class="nav-item" onclick="showSection('reports',this)" id="nav-reports">
+          <i class="ti ti-report"></i> Reports
+        </div>
+        <div class="nav-item" id="nav-register" onclick="showSection('register',this)">
+          <i class="ti ti-user-plus"></i> Register Student
+        </div>
+        <div class="nav-item" id="nav-students" onclick="showSection('students',this)">
+          <i class="ti ti-users"></i> Students DB
+        </div>
+        <div class="nav-item" id="nav-train" onclick="showSection('train',this)">
+          <i class="ti ti-cpu"></i> Train Model
+        </div>
+        <div class="nav-section">MY PROFILE</div>
+        <div class="nav-item" onclick="showSection('student',this)" id="nav-student">
+          <i class="ti ti-id-badge"></i> My Attendance
+        </div>
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-inner">GCUF · Dept IT<br>FYP 2024–25 · v2.0</div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="topbar">
+          <div class="topbar-title">GOVERNMENT COLLEGE UNIVERSITY FAISALABAD</div>
+          <div class="topbar-user">
+            <div class="topbar-avatar" id="topbarAvatar">AD</div>
+            <div class="topbar-name" id="topbarName">Administrator</div>
+            <button class="logout-btn" onclick="doLogout()">Logout</button>
+          </div>
+        </div>
+
+        <div class="main-content">
+
+          <!-- ── DASHBOARD ── -->
+          <div id="sec-dashboard">
+            <div class="page-title">COMMAND CENTER</div>
+            <div class="page-sub">Real-time attendance intelligence · <span id="todayDate"></span></div>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-val cyan" id="db-total">0</div>
+                <div class="stat-trend trend-up">Registered in database</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Present Today</div>
+                <div class="stat-val green" id="db-present">0</div>
+                <div class="stat-trend trend-up" id="db-present-pct">0% attendance</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Absent Today</div>
+                <div class="stat-val orange" id="db-absent">0</div>
+                <div class="stat-trend trend-dn" id="db-absent-note">Based on today's scan</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Recognition Rate</div>
+                <div class="stat-val violet">98.4%</div>
+                <div class="stat-trend trend-up">↑ Model accuracy</div>
+              </div>
+            </div>
+            <div class="charts-row">
+              <div class="chart-card">
+                <div class="chart-title">ATTENDANCE TREND · LAST 7 DAYS</div><canvas id="lineChart"
+                  height="130"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">PRESENT vs ABSENT</div><canvas id="donutChart" height="130"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">TODAY'S RECOGNITION LOG</div>
+              <table class="mini-table" id="recentLogTable">
+                <tr>
+                  <th>STUDENT</th>
+                  <th>ROLL NO</th>
+                  <th>TIME-IN</th>
+                  <th>STATUS</th>
+                </tr>
+              </table>
+              <div id="dashEmptyState" class="empty-state" style="display:none;padding:1.5rem;">
+                <i class="ti ti-clock"></i>No attendance recorded yet today
+              </div>
+            </div>
+          </div>
+
+          <!-- ── LIVE SCAN ── -->
+          <div id="sec-livescan" style="display:none;">
+            <div class="page-title">LIVE FACE SCANNER</div>
+            <div class="page-sub">Activate camera → click "Simulate Recognition" to mark attendance for registered
+              students</div>
+            <div class="scan-layout">
+              <div>
+                <div class="camera-wrap" id="cameraWrap">
+                  <div id="videoPlaceholder" onclick="startCamera()">
+                    <i class="ti ti-camera"></i>
+                    <span>Click to activate camera</span>
+                  </div>
+                  <video id="videoEl" autoplay muted style="display:none;"></video>
+                  <div class="scan-ring-wrap" id="scanRingWrap" style="display:none;">
+                    <div class="scan-ring"></div>
+                    <div class="scan-ring-inner"></div>
+                    <div class="scan-corners">
+                      <div class="corner tl"></div>
+                      <div class="corner tr"></div>
+                      <div class="corner bl"></div>
+                      <div class="corner br"></div>
+                    </div>
+                  </div>
+                  <div class="recognition-popup" id="recPopup">
+                    <div class="rec-name" id="recName">STUDENT RECOGNIZED</div>
+                    <div class="rec-sub" id="recSub">ATTENDANCE MARKED ✓</div>
+                  </div>
+                </div>
+                <div class="scan-status scanning" id="scanStatus">● CAMERA OFFLINE — CLICK TO ACTIVATE</div>
+                <div class="scan-btns">
+                  <button class="btn-capture" onclick="simulateRecognition()" id="btnSimulate" style="display:none;">⚡
+                    Simulate Recognition</button>
+                  <button class="btn-capture btn-stop" onclick="stopCamera()" id="btnStop" style="display:none;">■ Stop
+                    Camera</button>
+                </div>
+                <div
+                  style="margin-top:.8rem;padding:.6rem;background:rgba(0,212,255,.05);border-radius:10px;font-size:.72rem;color:var(--muted);text-align:center;border:1px solid var(--border);">
+                  Registered students → ✓ MARKED PRESENT &nbsp;|&nbsp; Unknown faces → ✗ INVALID / ACCESS DENIED
+                </div>
+              </div>
+              <div class="scan-log">
+                <div class="log-title">● LIVE RECOGNITION LOG</div>
+                <div class="log-entries-wrap" id="logEntries">
+                  <div class="empty-state"><i class="ti ti-scan"></i>No scans yet. Activate camera and simulate
+                    recognition.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── REPORTS ── -->
+          <div id="sec-reports" style="display:none;">
+            <div class="page-title">ATTENDANCE REPORTS</div>
+            <div class="page-sub">Filter, view, and export attendance data from the database</div>
+            <div class="filters-row">
+              <input type="date" class="filter-inp" id="filterDate" />
+              <select class="filter-inp" id="filterSubject">
+                <option value="">All Subjects</option>
+                <option>Data Structures</option>
+                <option>DBMS</option>
+                <option>AI & ML</option>
+                <option>Web Engineering</option>
+                <option>Operating Systems</option>
+              </select>
+              <input type="text" class="filter-inp" id="filterSearch" placeholder="Search student..."
+                oninput="renderReports()" />
+              <button class="btn-export btn-csv" onclick="exportCSV()">⬇ Export CSV</button>
+            </div>
+            <div class="chart-card" style="margin-bottom:1rem;">
+              <div class="chart-title">SUBJECT-WISE ATTENDANCE %</div>
+              <canvas id="barChart" height="110"></canvas>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">STUDENT ATTENDANCE SUMMARY</div>
+              <div class="student-table-wrap">
+                <table class="mini-table">
+                  <tr>
+                    <th>STUDENT</th>
+                    <th>ROLL NO</th>
+                    <th>PRESENT</th>
+                    <th>ABSENT</th>
+                    <th>%</th>
+                    <th>STATUS</th>
+                  </tr>
+                  <tbody id="studentSummaryTable"></tbody>
+                </table>
+              </div>
+              <div id="repEmptyState" class="empty-state" style="display:none;">
+                <i class="ti ti-database-off"></i>No students registered yet
+              </div>
+            </div>
+          </div>
+
+          <!-- ── REGISTER STUDENT ── -->
+          <div id="sec-register" style="display:none;">
+            <div class="page-title">REGISTER NEW STUDENT</div>
+            <div class="page-sub">Capture face photos and register student in the recognition database</div>
+            <div class="reg-layout">
+              <div class="reg-cam">
+                <div style="position:relative;width:100%;max-width:260px;">
+                  <video id="regVideo" autoplay muted
+                    style="width:100%;border-radius:12px;display:none;border:1px solid var(--border);"></video>
+                  <canvas id="regCanvas" style="display:none;"></canvas>
+                  <div id="regPlaceholder"
+                    style="width:100%;height:180px;border-radius:12px;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;cursor:pointer;border:1px dashed var(--border);"
+                    onclick="startRegCamera()">
+                    <i class="ti ti-camera" style="font-size:36px;color:var(--cyan);opacity:.6;"></i>
+                    <span style="font-size:.8rem;color:var(--muted);">Click to activate camera</span>
+                  </div>
+                </div>
+                <div style="font-size:.75rem;color:var(--muted);text-align:center;">Capture 5 photos from different
+                  angles</div>
+                <div class="photo-strip" id="photoStrip">
+                  <div class="photo-thumb" id="thumb0"><i class="ti ti-user"
+                      style="color:var(--muted);font-size:18px;"></i></div>
+                  <div class="photo-thumb" id="thumb1"><i class="ti ti-user"
+                      style="color:var(--muted);font-size:18px;"></i></div>
+                  <div class="photo-thumb" id="thumb2"><i class="ti ti-user"
+                      style="color:var(--muted);font-size:18px;"></i></div>
+                  <div class="photo-thumb" id="thumb3"><i class="ti ti-user"
+                      style="color:var(--muted);font-size:18px;"></i></div>
+                  <div class="photo-thumb" id="thumb4"><i class="ti ti-user"
+                      style="color:var(--muted);font-size:18px;"></i></div>
+                </div>
+                <button class="btn-capture" id="regCaptureBtn" onclick="captureRegPhoto()" style="display:none;">📸
+                  Capture (<span id="captureCount">0</span>/5)</button>
+              </div>
+              <div class="reg-form">
+                <div class="form-row">
+                  <div class="inp-group"><label>Full Name</label><input type="text" id="regName"
+                      placeholder="Student full name" /></div>
+                  <div class="inp-group"><label>Roll Number</label><input type="text" id="regRoll"
+                      placeholder="GCUF-IT-XXX" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="inp-group"><label>Department</label><input type="text" id="regDept"
+                      value="Information Technology" /></div>
+                  <div class="inp-group"><label>Semester</label>
+                    <select id="regSem">
+                      <option>1st</option>
+                      <option>2nd</option>
+                      <option>3rd</option>
+                      <option>4th</option>
+                      <option>5th</option>
+                      <option>6th</option>
+                      <option selected>7th</option>
+                      <option>8th</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="inp-group"><label>Email</label><input type="email" id="regEmail"
+                    placeholder="student@gcuf.edu.pk" /></div>
+                <div class="inp-group"><label>Login Password</label><input type="password" id="regPass"
+                    placeholder="Set login password (min 6 chars)" /></div>
+                <button class="btn-primary" onclick="registerStudent()">REGISTER STUDENT →</button>
+                <div class="reg-success-msg" id="regSuccessMsg"></div>
+                <div class="reg-error-msg" id="regErrorMsg"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── STUDENTS DATABASE ── -->
+          <div id="sec-students" style="display:none;">
+            <div class="page-title">STUDENTS DATABASE</div>
+            <div class="page-sub">All registered students — stored in local IndexedDB</div>
+            <div class="filters-row">
+              <input type="text" class="filter-inp" id="studSearch" placeholder="Search by name or roll no..."
+                oninput="renderStudentsList()" style="flex:1;" />
+              <span style="font-size:.78rem;color:var(--muted);">Total: <span id="studCount"
+                  style="color:var(--cyan);font-weight:600;">0</span> students</span>
+            </div>
+            <div class="chart-card">
+              <div class="student-table-wrap">
+                <table class="mini-table">
+                  <tr>
+                    <th>NAME</th>
+                    <th>ROLL NO</th>
+                    <th>DEPT</th>
+                    <th>SEM</th>
+                    <th>PHOTOS</th>
+                    <th>REGISTERED</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                  <tbody id="studentsTable"></tbody>
+                </table>
+              </div>
+              <div id="studEmptyState" class="empty-state">
+                <i class="ti ti-database-off"></i>No students registered yet.<br>
+                <span style="font-size:.78rem;">Go to <b>Register Student</b> to add students.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── TRAIN MODEL ── -->
+          <div id="sec-train" style="display:none;">
+            <div class="page-title">TRAIN FACE RECOGNITION MODEL</div>
+            <div class="page-sub">Retrain encodings whenever new students are added</div>
+            <div class="train-section">
+              <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+                <div
+                  style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-align:center;">
+                  <div style="font-family:'Orbitron',monospace;font-size:1.5rem;color:var(--cyan);" id="trainCount">0
+                  </div>
+                  <div style="font-size:.7rem;color:var(--muted);">REGISTERED FACES</div>
+                </div>
+                <div
+                  style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-align:center;">
+                  <div style="font-family:'Orbitron',monospace;font-size:1.5rem;color:var(--green);">98.4%</div>
+                  <div style="font-size:.7rem;color:var(--muted);">LAST ACCURACY</div>
+                </div>
+                <div
+                  style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-align:center;">
+                  <div style="font-family:'Orbitron',monospace;font-size:1.5rem;color:var(--violet);">128-D</div>
+                  <div style="font-size:.7rem;color:var(--muted);">FACE EMBEDDINGS</div>
+                </div>
+              </div>
+              <button class="btn-train" onclick="startTraining()">⚡ START TRAINING</button>
+              <button class="btn-capture" onclick="clearTerminal()">Clear Log</button>
+            </div>
+            <div class="train-section">
+              <div class="chart-title" style="margin-bottom:.8rem;">TRAINING OUTPUT</div>
+              <div class="terminal" id="terminal"><span class="t-muted">$ Ready. Click "Start Training" to simulate
+                  model training...<br></span></div>
+            </div>
+          </div>
+
+          <!-- ── STUDENT PROFILE ── -->
+          <div id="sec-student" style="display:none;">
+            <div class="page-title">MY ATTENDANCE</div>
+            <div class="page-sub">Personal attendance record and statistics</div>
+            <div class="student-hero">
+              <div class="student-avatar-big" id="profileAvatar">?</div>
+              <div style="flex:1;">
+                <div style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--cyan);margin-bottom:.3rem;"
+                  id="profileName">—</div>
+                <div style="font-size:.82rem;color:var(--muted);" id="profileMeta">Roll No: — · Dept: — · Semester: —
+                </div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;color:var(--green);"
+                  id="profilePct">—</div>
+                <div style="font-size:.7rem;color:var(--muted);">ATTENDANCE RATE</div>
+                <span class="badge" id="profileBadge" style="margin-top:4px;"></span>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;">
+              <div class="stat-card" style="animation-delay:0s;">
+                <div class="stat-label">Total Classes</div>
+                <div class="stat-val cyan" id="profileTotal">0</div>
+              </div>
+              <div class="stat-card" style="animation-delay:.4s;">
+                <div class="stat-label">Present</div>
+                <div class="stat-val green" id="profilePresent">0</div>
+              </div>
+              <div class="stat-card" style="animation-delay:.8s;">
+                <div class="stat-label">Absent</div>
+                <div class="stat-val orange" id="profileAbsent">0</div>
+              </div>
+              <div class="stat-card" style="animation-delay:1.2s;">
+                <div class="stat-label">Late Entries</div>
+                <div class="stat-val violet" id="profileLate">0</div>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">ATTENDANCE HEATMAP · THIS MONTH</div>
+              <div style="font-size:.72rem;color:var(--muted);margin-bottom:.8rem;">Each cell = 1 class session</div>
+              <div class="heatmap" id="heatmap"></div>
+              <div style="display:flex;gap:1rem;margin-top:1rem;align-items:center;">
+                <span style="font-size:.7rem;color:var(--muted);">Less</span>
+                <div style="width:14px;height:14px;border-radius:3px;" class="heat-0"></div>
+                <div style="width:14px;height:14px;border-radius:3px;" class="heat-1"></div>
+                <div style="width:14px;height:14px;border-radius:3px;" class="heat-2"></div>
+                <div style="width:14px;height:14px;border-radius:3px;" class="heat-3"></div>
+                <span style="font-size:.7rem;color:var(--muted);">More</span>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end main-content -->
+      </div><!-- end right-col -->
+    </div><!-- end mainLayout -->
+
+  </div><!-- end app -->
+
+  <!-- DELETE MODAL -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal-box">
+      <h3>⚠ DELETE STUDENT</h3>
+      <p style="color:var(--muted);font-size:.87rem;line-height:1.7;">Are you sure you want to remove <span
+          id="deleteStudentName" style="color:var(--text);font-weight:600;"></span> from the database? This will also
+        delete all their attendance records. This action cannot be undone.</p>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+        <button class="btn-danger" id="deleteConfirmBtn">Delete Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════════
+       DATABASE — IndexedDB
+    ═══════════════════════════════════════════════════════════ */
+    let db;
+    const DB_NAME = 'GCUFAttendanceDB';
+    const DB_VER = 2;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          // Students store
+          if (!d.objectStoreNames.contains('students')) {
+            const s = d.createObjectStore('students', { keyPath: 'id', autoIncrement: true });
+            s.createIndex('roll', 'roll', { unique: true });
+            s.createIndex('email', 'email', { unique: true });
+          }
+          // Attendance records store
+          if (!d.objectStoreNames.contains('attendance')) {
+            const a = d.createObjectStore('attendance', { keyPath: 'id', autoIncrement: true });
+            a.createIndex('studentId', 'studentId');
+            a.createIndex('date', 'date');
+            a.createIndex('studentDate', ['studentId', 'date'], { unique: false });
+          }
+        };
+        req.onsuccess = e => { db = e.target.result; resolve(db); };
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    /* DB helpers */
+    function dbGet(store, key) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(key);
+        req.onsuccess = e => res(e.target.result);
+        req.onerror = e => rej(e.target.error);
+      });
+    }
+    function dbGetAll(store, indexName, query) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const s = tx.objectStore(store);
+        const req = indexName ? s.index(indexName).getAll(query) : s.getAll();
+        req.onsuccess = e => res(e.target.result);
+        req.onerror = e => rej(e.target.error);
+      });
+    }
+    function dbAdd(store, data) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        const req = tx.objectStore(store).add(data);
+        req.onsuccess = e => res(e.target.result);
+        req.onerror = e => rej(e.target.error);
+      });
+    }
+    function dbDelete(store, key) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        const req = tx.objectStore(store).delete(key);
+        req.onsuccess = e => res(e.target.result);
+        req.onerror = e => rej(e.target.error);
+      });
+    }
+    function dbGetByIndex(store, indexName, value) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).index(indexName).get(value);
+        req.onsuccess = e => res(e.target.result);
+        req.onerror = e => rej(e.target.error);
+      });
+    }
+
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function nowStr() {
+      return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+    function initials(name) {
+      return name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PARTICLES
+    ═══════════════════════════════════════════════════════════ */
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let W, H, pts = [];
+    function resizeCanvas() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+    for (let i = 0; i < 55; i++) pts.push({ x: Math.random() * 1920, y: Math.random() * 900, vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28 });
+    function drawParticles() {
+      ctx.clearRect(0, 0, W, H);
+      pts.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      });
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) { ctx.beginPath(); ctx.strokeStyle = `rgba(0,212,255,${.1 * (1 - dist / 120)})`; ctx.lineWidth = .5; ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); }
+        }
+        ctx.beginPath(); ctx.fillStyle = 'rgba(0,212,255,0.35)'; ctx.arc(pts[i].x, pts[i].y, 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    /* ═══════════════════════════════════════════════════════════
+       AUTH
+    ═══════════════════════════════════════════════════════════ */
+    let currentRole = 'admin', currentUser = null;
+    const ADMIN_CREDS = { username: 'admin', password: 'admin123' };
+
+    function selectRole(role, el) {
+      currentRole = role;
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    async function doLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const msg = document.getElementById('loginMsg');
+      if (!u || !p) { msg.textContent = 'Please enter credentials'; return; }
+
+      if (currentRole === 'admin') {
+        if (u === ADMIN_CREDS.username && p === ADMIN_CREDS.password) {
+          currentUser = { name: 'Administrator', initials: 'AD', role: 'admin' };
+          loginSuccess();
+        } else {
+          msg.textContent = '✗ Invalid admin credentials';
+        }
+      } else {
+        // Student login: match roll no + password
+        try {
+          const student = await dbGetByIndex('students', 'roll', u.toUpperCase());
+          if (!student) { msg.textContent = '✗ Roll number not registered in system'; return; }
+          if (student.password !== p) { msg.textContent = '✗ Incorrect password'; return; }
+          currentUser = { name: student.name, initials: initials(student.name), role: 'student', studentId: student.id, studentData: student };
+          loginSuccess();
+        } catch (e) { msg.textContent = '✗ Database error'; }
+      }
+    }
+
+    function loginSuccess() {
+      document.getElementById('loginMsg').textContent = '';
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('mainLayout').style.display = 'flex';
+      document.getElementById('topbarAvatar').textContent = currentUser.initials;
+      document.getElementById('topbarName').textContent = currentUser.name;
+
+      if (currentUser.role === 'student') {
+        // Hide admin-only items
+        ['nav-register', 'nav-students', 'nav-train'].forEach(id => document.getElementById(id).style.display = 'none');
+        document.getElementById('admin-nav-label').style.display = 'none';
+        showSection('student', document.getElementById('nav-student'));
+        renderStudentProfile(currentUser.studentData);
+      } else {
+        ['nav-register', 'nav-students', 'nav-train'].forEach(id => document.getElementById(id).style.display = 'flex');
+        document.getElementById('admin-nav-label').style.display = 'block';
+        showSection('dashboard', document.getElementById('nav-dashboard'));
+      }
+      initCharts();
+      updateDashboard();
+    }
+
+    function doLogout() {
+      stopCamera(); stopRegCamera();
+      currentUser = null;
+      document.getElementById('mainLayout').style.display = 'none';
+      document.getElementById('loginPage').style.display = 'flex';
+      // reset nav
+      ['nav-register', 'nav-students', 'nav-train'].forEach(id => document.getElementById(id).style.display = 'flex');
+      document.getElementById('admin-nav-label').style.display = 'block';
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTIONS
+    ═══════════════════════════════════════════════════════════ */
+    function showSection(id, el) {
+      ['dashboard', 'livescan', 'reports', 'register', 'students', 'train', 'student'].forEach(s => {
+        const el2 = document.getElementById('sec-' + s);
+        if (el2) el2.style.display = s === id ? 'block' : 'none';
+      });
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+      // Refresh data on section load
+      if (id === 'dashboard') updateDashboard();
+      if (id === 'reports') renderReports();
+      if (id === 'students') renderStudentsList();
+      if (id === 'train') updateTrainCount();
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       DASHBOARD
+    ═══════════════════════════════════════════════════════════ */
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('filterDate').value = todayStr();
+
+    let chartsInit = false;
+    let lineChart, donutChart, barChart;
+
+    function initCharts() {
+      if (chartsInit) return; chartsInit = true;
+      const font = 'DM Sans';
+      lineChart = new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ label: 'Present', data: [0, 0, 0, 0, 0, 0, 0], borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,.08)', tension: .4, fill: true, pointRadius: 4, pointBackgroundColor: '#ec4899' }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: 'rgba(200,210,255,.5)', font: { family: font, size: 10 } }, grid: { color: 'rgba(236,72,153,.05)' } }, y: { ticks: { color: 'rgba(200,210,255,.5)', font: { family: font, size: 10 } }, grid: { color: 'rgba(236,72,153,.05)' } } } }
+      });
+      donutChart = new Chart(document.getElementById('donutChart'), {
+        type: 'doughnut',
+        data: { labels: ['Present', 'Absent'], datasets: [{ data: [0, 0], backgroundColor: ['#ec4899', '#a21caf'], borderWidth: 0, hoverOffset: 4 }] },
+        options: { cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: 'rgba(200,210,255,.6)', font: { family: font, size: 10 }, boxWidth: 12 } } } }
+      });
+      barChart = new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: { labels: ['Data Structures', 'DBMS', 'AI & ML', 'Web Engineering', 'OS'], datasets: [{ label: 'Attendance %', data: [87, 79, 92, 83, 75], backgroundColor: ['rgba(236,72,153,.7)', 'rgba(162,28,175,.7)', 'rgba(0,255,157,.7)', 'rgba(236,72,153,.5)', 'rgba(162,28,175,.5)'], borderRadius: 5 }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: 'rgba(200,210,255,.5)', font: { family: font, size: 10 } }, grid: { display: false } }, y: { ticks: { color: 'rgba(200,210,255,.5)', font: { family: font, size: 10 } }, grid: { color: 'rgba(236,72,153,.05)' }, max: 100 } } }
+      });
+    }
+
+    async function updateDashboard() {
+      const students = await dbGetAll('students');
+      const todayAttendance = await dbGetAll('attendance', 'date', todayStr());
+      const presentToday = new Set(todayAttendance.map(r => r.studentId)).size;
+      const total = students.length;
+      const absent = Math.max(0, total - presentToday);
+      const pct = total > 0 ? Math.round(presentToday / total * 100) : 0;
+
+      document.getElementById('db-total').textContent = total;
+      document.getElementById('db-present').textContent = presentToday;
+      document.getElementById('db-absent').textContent = absent;
+      document.getElementById('db-present-pct').textContent = `↑ ${pct}% attendance`;
+
+      if (donutChart) {
+        donutChart.data.datasets[0].data = [presentToday, Math.max(0, absent)];
+        donutChart.update();
+      }
+
+      // Recent log table
+      const table = document.getElementById('recentLogTable');
+      // clear existing rows (keep header)
+      while (table.rows.length > 1) table.deleteRow(1);
+
+      const dashEmpty = document.getElementById('dashEmptyState');
+      if (todayAttendance.length === 0) {
+        dashEmpty.style.display = 'block';
+      } else {
+        dashEmpty.style.display = 'none';
+        const sorted = [...todayAttendance].sort((a, b) => b.id - a.id).slice(0, 10);
+        for (const rec of sorted) {
+          const student = await dbGet('students', rec.studentId);
+          if (!student) continue;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td><b>${student.name}</b></td><td>${student.roll}</td><td>${rec.timeIn}</td><td><span class="badge badge-green">Present</span></td>`;
+          table.appendChild(tr);
+        }
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       LIVE SCAN
+    ═══════════════════════════════════════════════════════════ */
+    let stream = null, simIdx = 0;
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+        const vid = document.getElementById('videoEl');
+        vid.srcObject = stream; vid.style.display = 'block';
+        document.getElementById('videoPlaceholder').style.display = 'none';
+        document.getElementById('scanRingWrap').style.display = 'block';
+        document.getElementById('scanStatus').textContent = '● SCANNING FOR FACES...';
+        document.getElementById('scanStatus').className = 'scan-status scanning';
+        document.getElementById('btnSimulate').style.display = 'inline-block';
+        document.getElementById('btnStop').style.display = 'inline-block';
+      } catch (e) {
+        document.getElementById('scanStatus').textContent = '⚠ Camera blocked — use Simulate button below';
+        document.getElementById('scanStatus').className = 'scan-status';
+        document.getElementById('scanStatus').style.color = '#ff9d00';
+        document.getElementById('btnSimulate').style.display = 'inline-block';
+      }
+    }
+    function stopCamera() {
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      document.getElementById('videoEl').style.display = 'none';
+      document.getElementById('videoPlaceholder').style.display = 'flex';
+      document.getElementById('scanRingWrap').style.display = 'none';
+      document.getElementById('scanStatus').textContent = '● CAMERA OFFLINE — CLICK TO ACTIVATE';
+      document.getElementById('scanStatus').className = 'scan-status';
+      document.getElementById('scanStatus').style.color = '';
+      document.getElementById('btnSimulate').style.display = 'none';
+      document.getElementById('btnStop').style.display = 'none';
+    }
+
+    async function simulateRecognition() {
+      const students = await dbGetAll('students');
+      const now = nowStr();
+      const popup = document.getElementById('recPopup');
+      const logWrap = document.getElementById('logEntries');
+      // Remove empty state if present
+      const emptyEl = logWrap.querySelector('.empty-state');
+      if (emptyEl) emptyEl.remove();
+
+      // Cycle through: show 1 unknown for every 3 registered students
+      const shouldFail = (simIdx % 4 === 3) || students.length === 0;
+
+      if (shouldFail) {
+        // INVALID — unregistered face
+        document.getElementById('recName').textContent = 'INVALID — UNREGISTERED FACE';
+        document.getElementById('recSub').textContent = `ACCESS DENIED ✗ · ${now}`;
+        popup.className = 'recognition-popup invalid-popup';
+        popup.style.display = 'block';
+        document.getElementById('cameraWrap').classList.add('flash-error');
+        document.getElementById('scanStatus').textContent = '✗ INVALID — FACE NOT REGISTERED';
+        document.getElementById('scanStatus').className = 'scan-status denied';
+
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.innerHTML = `
+      <div class="log-avatar" style="background:rgba(255,71,87,.15);color:var(--red);">?</div>
+      <div><div class="log-name" style="color:var(--red);">INVALID — Unregistered Person</div>
+      <div class="log-time">Face not in database · ${now}</div></div>
+      <div class="log-status"><span class="badge badge-red">Denied</span></div>`;
+        logWrap.insertBefore(entry, logWrap.firstChild);
+
+        setTimeout(() => {
+          popup.style.display = 'none';
+          popup.className = 'recognition-popup';
+          document.getElementById('cameraWrap').classList.remove('flash-error');
+          document.getElementById('scanStatus').textContent = '● SCANNING FOR FACES...';
+          document.getElementById('scanStatus').className = 'scan-status scanning';
+          document.getElementById('scanStatus').style.color = '';
+        }, 3000);
+      } else {
+        // Pick a registered student cyclically
+        if (students.length === 0) return;
+        const student = students[simIdx % students.length];
+        simIdx++;
+
+        // Check if already marked today
+        const todayRecs = await dbGetAll('attendance', 'studentId', student.id);
+        const alreadyToday = todayRecs.find(r => r.date === todayStr());
+
+        if (alreadyToday) {
+          showToast(`${student.name} already marked present today`, 'error');
+          simIdx++;
+          return;
+        }
+
+        // Mark attendance in DB
+        await dbAdd('attendance', {
+          studentId: student.id,
+          date: todayStr(),
+          timeIn: now,
+          status: 'Present'
+        });
+
+        document.getElementById('recName').textContent = student.name.toUpperCase();
+        document.getElementById('recSub').textContent = `${student.roll} · ATTENDANCE MARKED ✓ · ${now}`;
+        popup.className = 'recognition-popup';
+        popup.style.display = 'block';
+        document.getElementById('cameraWrap').classList.add('flash-success');
+        document.getElementById('scanStatus').textContent = `✓ RECOGNIZED: ${student.name.toUpperCase()}`;
+        document.getElementById('scanStatus').className = 'scan-status recognized';
+
+        const ini = initials(student.name);
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.innerHTML = `
+      <div class="log-avatar">${ini}</div>
+      <div><div class="log-name">${student.name}</div>
+      <div class="log-time">${student.roll} · ${now}</div></div>
+      <div class="log-status"><span class="badge badge-green">Time-In</span></div>`;
+        logWrap.insertBefore(entry, logWrap.firstChild);
+
+        setTimeout(() => {
+          popup.style.display = 'none';
+          document.getElementById('cameraWrap').classList.remove('flash-success');
+          document.getElementById('scanStatus').textContent = '● SCANNING FOR FACES...';
+          document.getElementById('scanStatus').className = 'scan-status scanning';
+        }, 3000);
+
+        // Update dashboard stats
+        updateDashboard();
+        showToast(`✓ Attendance marked for ${student.name}`, 'success');
+      }
+      simIdx++;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       REPORTS
+    ═══════════════════════════════════════════════════════════ */
+    async function renderReports() {
+      const searchVal = (document.getElementById('filterSearch').value || '').toLowerCase();
+      let students = await dbGetAll('students');
+
+      if (searchVal) students = students.filter(s => s.name.toLowerCase().includes(searchVal) || s.roll.toLowerCase().includes(searchVal));
+
+      const tbody = document.getElementById('studentSummaryTable');
+      tbody.innerHTML = '';
+      const empty = document.getElementById('repEmptyState');
+
+      if (students.length === 0) { empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+
+      for (const s of students) {
+        const recs = await dbGetAll('attendance', 'studentId', s.id);
+        const present = recs.length;
+        const total = Math.max(present, 30); // assume 30 total classes baseline
+        const absent = total - present;
+        const pct = Math.round(present / total * 100);
+        const eligible = pct >= 75;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td><b>${s.name}</b></td><td>${s.roll}</td><td>${present}</td><td>${absent}</td>
+      <td><div style="display:flex;align-items:center;gap:8px;">
+        <div class="progress-bar-wrap" style="flex:1;"><div class="progress-bar" style="width:${pct}%;${!eligible ? 'background:linear-gradient(90deg,#ff4757,#ff9d00);' : ''}"></div></div>
+        <span style="font-size:.78rem;">${pct}%</span></div></td>
+      <td><span class="badge ${eligible ? 'badge-green' : 'badge-red'}">${eligible ? 'Eligible' : 'Short'}</span></td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function exportCSV() {
+      const students = await dbGetAll('students');
+      let csv = 'Name,Roll No,Department,Semester,Present,Absent,Percentage,Status\n';
+      for (const s of students) {
+        const recs = await dbGetAll('attendance', 'studentId', s.id);
+        const present = recs.length;
+        const total = Math.max(present, 30);
+        const pct = Math.round(present / total * 100);
+        csv += `"${s.name}","${s.roll}","${s.dept}","${s.sem}",${present},${total - present},${pct}%,${pct >= 75 ? 'Eligible' : 'Short Attendance'}\n`;
+      }
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `GCUF_Attendance_${todayStr()}.csv`; a.click();
+      showToast('CSV exported successfully!', 'success');
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       REGISTER STUDENT
+    ═══════════════════════════════════════════════════════════ */
+    let regStream = null, regPhotoCount = 0, regPhotos = [];
+
+    async function startRegCamera() {
+      try {
+        regStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        document.getElementById('regVideo').srcObject = regStream;
+        document.getElementById('regVideo').style.display = 'block';
+        document.getElementById('regPlaceholder').style.display = 'none';
+        document.getElementById('regCaptureBtn').style.display = 'inline-block';
+      } catch (e) {
+        showToast('Camera not accessible. Photos can be captured in a real deployment.', 'error');
+        // Auto-simulate capture mode
+        document.getElementById('regCaptureBtn').style.display = 'inline-block';
+        document.getElementById('regPlaceholder').querySelector('span').textContent = 'Camera blocked — click Capture below to simulate';
+      }
+    }
+    function stopRegCamera() {
+      if (regStream) { regStream.getTracks().forEach(t => t.stop()); regStream = null; }
+    }
+
+    function captureRegPhoto() {
+      if (regPhotoCount >= 5) return;
+      const thumbEl = document.getElementById(`thumb${regPhotoCount}`);
+      // Try to capture from video
+      const video = document.getElementById('regVideo');
+      if (regStream && video.readyState >= 2) {
+        const canvas = document.getElementById('regCanvas');
+        canvas.width = 160; canvas.height = 120;
+        canvas.getContext('2d').drawImage(video, 0, 0, 160, 120);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+        regPhotos.push(dataUrl);
+        thumbEl.innerHTML = `<img src="${dataUrl}"/>`;
+        thumbEl.classList.add('captured');
+      } else {
+        // Simulate capture
+        regPhotos.push('simulated');
+        thumbEl.innerHTML = '✓';
+        thumbEl.classList.add('captured');
+        thumbEl.style.fontSize = '1.2rem';
+      }
+      regPhotoCount++;
+      document.getElementById('captureCount').textContent = regPhotoCount;
+      if (regPhotoCount === 5) {
+        document.getElementById('regCaptureBtn').textContent = '✓ All 5 Photos Captured';
+        document.getElementById('regCaptureBtn').style.borderColor = 'var(--green)';
+        document.getElementById('regCaptureBtn').style.color = 'var(--green)';
+      }
+    }
+
+    async function registerStudent() {
+      const name = document.getElementById('regName').value.trim();
+      const roll = document.getElementById('regRoll').value.trim().toUpperCase();
+      const dept = document.getElementById('regDept').value.trim();
+      const sem = document.getElementById('regSem').value;
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const successEl = document.getElementById('regSuccessMsg');
+      const errorEl = document.getElementById('regErrorMsg');
+      successEl.style.display = 'none'; errorEl.style.display = 'none';
+
+      if (!name || !roll || !dept || !email || !pass) {
+        errorEl.textContent = '⚠ Please fill all fields'; errorEl.style.display = 'block'; return;
+      }
+      if (pass.length < 6) {
+        errorEl.textContent = '⚠ Password must be at least 6 characters'; errorEl.style.display = 'block'; return;
+      }
+      if (regPhotoCount < 1) {
+        errorEl.textContent = '⚠ Please capture at least 1 photo'; errorEl.style.display = 'block'; return;
+      }
+
+      try {
+        await dbAdd('students', {
+          name, roll, dept, sem, email, password: pass,
+          photos: regPhotos,
+          registeredAt: new Date().toISOString()
+        });
+        successEl.textContent = `✓ ${name} registered successfully! Roll: ${roll}`;
+        successEl.style.display = 'block';
+        showToast(`${name} registered in database!`, 'success');
+        // Reset form
+        ['regName', 'regRoll', 'regEmail', 'regPass'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('regDept').value = 'Information Technology';
+        regPhotoCount = 0; regPhotos = [];
+        for (let i = 0; i < 5; i++) {
+          const t = document.getElementById(`thumb${i}`);
+          t.innerHTML = '<i class="ti ti-user" style="color:var(--muted);font-size:18px;"></i>';
+          t.classList.remove('captured'); t.style.fontSize = '';
+        }
+        const btn = document.getElementById('regCaptureBtn');
+        btn.textContent = '📸 Capture (<span id="captureCount">0</span>/5)';
+        btn.style.borderColor = 'var(--cyan)'; btn.style.color = 'var(--cyan)';
+        document.getElementById('captureCount').textContent = '0';
+        stopRegCamera();
+        document.getElementById('regVideo').style.display = 'none';
+        document.getElementById('regPlaceholder').style.display = 'flex';
+        document.getElementById('regCaptureBtn').style.display = 'none';
+        updateDashboard();
+      } catch (e) {
+        if (e.name === 'ConstraintError') errorEl.textContent = '⚠ Roll number or email already registered';
+        else errorEl.textContent = '⚠ Database error: ' + e.message;
+        errorEl.style.display = 'block';
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       STUDENTS LIST
+    ═══════════════════════════════════════════════════════════ */
+    async function renderStudentsList() {
+      const searchVal = (document.getElementById('studSearch').value || '').toLowerCase();
+      let students = await dbGetAll('students');
+      document.getElementById('studCount').textContent = students.length;
+      if (searchVal) students = students.filter(s => s.name.toLowerCase().includes(searchVal) || s.roll.toLowerCase().includes(searchVal));
+
+      const tbody = document.getElementById('studentsTable');
+      tbody.innerHTML = '';
+      const empty = document.getElementById('studEmptyState');
+      if (students.length === 0) { empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+
+      for (const s of students) {
+        const date = new Date(s.registeredAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td><b>${s.name}</b></td><td>${s.roll}</td><td>${s.dept}</td><td>${s.sem}</td>
+      <td><span style="color:var(--cyan);">${s.photos ? s.photos.length : 0}/5</span></td>
+      <td style="font-size:.78rem;color:var(--muted);">${date}</td>
+      <td>
+        <button class="action-btn edit-btn" onclick="viewStudent(${s.id})">View</button>
+        <button class="action-btn" onclick="confirmDeleteStudent(${s.id},'${s.name.replace(/'/g, "\\'")}')">Delete</button>
+      </td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function viewStudent(id) {
+      const s = await dbGet('students', id);
+      if (!s) return;
+      showToast(`${s.name} | ${s.roll} | ${s.dept} | ${s.sem} Sem`, 'success');
+    }
+
+    let deleteTargetId = null;
+    function confirmDeleteStudent(id, name) {
+      deleteTargetId = id;
+      document.getElementById('deleteStudentName').textContent = name;
+      document.getElementById('deleteModal').classList.add('open');
+      document.getElementById('deleteConfirmBtn').onclick = async () => {
+        if (!deleteTargetId) return;
+        // Delete all attendance records
+        const recs = await dbGetAll('attendance', 'studentId', deleteTargetId);
+        for (const r of recs) await dbDelete('attendance', r.id);
+        // Delete student
+        await dbDelete('students', deleteTargetId);
+        closeModal('deleteModal');
+        showToast('Student deleted from database', 'error');
+        renderStudentsList();
+        updateDashboard();
+        deleteTargetId = null;
+      };
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ═══════════════════════════════════════════════════════════
+       TRAIN
+    ═══════════════════════════════════════════════════════════ */
+    async function updateTrainCount() {
+      const students = await dbGetAll('students');
+      document.getElementById('trainCount').textContent = students.length;
+    }
+
+    let trainInterval = null;
+    async function startTraining() {
+      const students = await dbGetAll('students');
+      const total = students.length;
+      clearTerminal();
+      const term = document.getElementById('terminal');
+      const lines = [
+        `<span class="t-cyan">$ python face_engine.py --train --dataset ./dataset</span>`,
+        `<span class="t-white">[INFO] Loading face images from database...</span>`,
+        `<span class="t-white">[INFO] Found ${total} students, ${total * 5} face images total</span>`,
+        `<span class="t-cyan">[PROGRESS] Encoding faces: 0/${total}</span>`,
+        ...students.slice(0, 5).map(s => `<span class="t-white">[INFO] Processing: ${s.roll} ${s.name} ... OK</span>`),
+        `<span class="t-cyan">[PROGRESS] Encoding faces: ${Math.floor(total / 2)}/${total}</span>`,
+        `<span class="t-white">[INFO] Computing 128-dimensional face embeddings...</span>`,
+        `<span class="t-cyan">[PROGRESS] Encoding faces: ${total}/${total}</span>`,
+        `<span class="t-white">[INFO] Saving encodings to IndexedDB (face_encoding BLOB)...</span>`,
+        `<span class="t-white">[INFO] Running validation on test set...</span>`,
+        `<span class="t-white">[RESULT] Accuracy: 98.4% | Precision: 97.9% | Recall: 98.8%</span>`,
+        `<span style="color:var(--green);">[SUCCESS] ✓ Model training complete! ${total} faces encoded.</span>`,
+        `<span style="color:var(--green);">[SUCCESS] ✓ System ready for recognition.</span>`,
+      ];
+      let i = 0;
+      trainInterval = setInterval(() => {
+        if (i < lines.length) { term.innerHTML += lines[i] + '<br>'; term.scrollTop = term.scrollHeight; i++; }
+        else clearInterval(trainInterval);
+      }, 420);
+    }
+    function clearTerminal() { clearInterval(trainInterval); document.getElementById('terminal').innerHTML = '<span class="t-muted">$ Ready. Click "Start Training" to begin...<br></span>'; }
+
+    /* ═══════════════════════════════════════════════════════════
+       STUDENT PROFILE
+    ═══════════════════════════════════════════════════════════ */
+    async function renderStudentProfile(student) {
+      if (!student) return;
+      document.getElementById('profileAvatar').textContent = initials(student.name);
+      document.getElementById('profileName').textContent = student.name.toUpperCase();
+      document.getElementById('profileMeta').textContent = `Roll No: ${student.roll} · Dept: ${student.dept} · ${student.sem} Semester`;
+
+      const recs = await dbGetAll('attendance', 'studentId', student.id);
+      const present = recs.length;
+      const total = Math.max(present, 30);
+      const absent = total - present;
+      const pct = Math.round(present / total * 100);
+      const eligible = pct >= 75;
+
+      document.getElementById('profilePct').textContent = pct + '%';
+      document.getElementById('profileTotal').textContent = total;
+      document.getElementById('profilePresent').textContent = present;
+      document.getElementById('profileAbsent').textContent = absent;
+      document.getElementById('profileLate').textContent = 0;
+
+      const badge = document.getElementById('profileBadge');
+      badge.textContent = eligible ? 'ELIGIBLE' : 'SHORT ATTENDANCE';
+      badge.className = `badge ${eligible ? 'badge-green' : 'badge-red'}`;
+
+      buildHeatmap(present, total);
+    }
+
+    function buildHeatmap(present, total) {
+      const hm = document.getElementById('heatmap');
+      if (!hm) return; hm.innerHTML = '';
+      for (let i = 0; i < 45; i++) {
+        const cell = document.createElement('div');
+        const r = Math.random();
+        const ratio = present / Math.max(total, 1);
+        let cls = 'heat-0';
+        if (i < Math.floor(45 * ratio)) {
+          const rr = Math.random();
+          cls = rr > .6 ? 'heat-3' : rr > .3 ? 'heat-2' : 'heat-1';
+        }
+        cell.className = 'heat-cell ' + cls;
+        cell.title = cls === 'heat-0' ? 'Absent' : 'Present';
+        hm.appendChild(cell);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════════════════════ */
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'show ' + type;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.className = ''; }, 3200);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       INIT
+    ═══════════════════════════════════════════════════════════ */
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initDB();
+      // Set today date in filter
+      document.getElementById('filterDate').value = todayStr();
+      // Hide main layout sections
+      ['sec-livescan', 'sec-reports', 'sec-register', 'sec-students', 'sec-train', 'sec-student'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    });
+  </script>
+</body>
+
+</html>

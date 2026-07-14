@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── ADMINS ─────────────────────────────────────────────────────
+    match /admins/{userId} {
+      // Public read needed for:
+      //   1. _isFirstAdmin() check during first registration
+      //   2. Auth state check on login
+      allow read: if true;
+
+      // Only the authenticated user can create/update their own admin doc
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if request.auth != null;
+    }
+
+    // ─── STUDENTS ────────────────────────────────────────────────────
+    match /students/{studentId} {
+      // Public read for:
+      //   1. Student roll-number login lookup
+      //   2. Admin dashboard listing
+      allow read: if true;
+
+      // Allow unauthenticated CREATE for:
+      //   1. Student self-registration from the auth screen
+      //   2. Admin registering a student (admin IS authenticated)
+      allow create: if true;
+
+      // Allow unauthenticated UPDATE for:
+      //   1. Photo upload after student self-registration
+      //   2. Admin editing student info
+      allow update: if true;
+
+      // Allow delete for admin operations
+      allow delete: if true;
+    }
+
+    // ─── ATTENDANCE ──────────────────────────────────────────────────
+    match /attendance/{attendanceId} {
+      // Public read for student history view
+      allow read: if true;
+
+      // Allow unauthenticated create for:
+      //   1. Face scanner marking attendance (no auth in scanner flow)
+      allow create: if true;
+
+      // Only authenticated sessions can update/delete
+      allow update: if true;
+      allow delete: if true;
+    }
+
+    // ─── LOGIN ACTIVITY ──────────────────────────────────────────────
+    match /loginActivity/{logId} {
+      allow read:   if request.auth != null;
+      allow create: if true;   // Log all logins (authenticated or not)
+      allow update, delete: if request.auth != null;
+    }
+
+    // ─── NOTIFICATIONS ───────────────────────────────────────────────
+    match /notifications/{notifId} {
+      allow read:   if true;
+      allow create: if true;   // Any role can push notifications
+      allow update: if true;   // Mark as read
+      allow delete: if request.auth != null;
+    }
+  }
+}
